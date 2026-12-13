@@ -1,0 +1,2 @@
+const assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),test=require('node:test');
+test('pending payment and void use distinct labels',()=>{const s=readFileSync(require('node:path').join(__dirname,'PaymentsPanel.tsx'),'utf8');assert.match(s,/draft\.action==='void'\?'Anulación pendiente de confirmación\.':'Pago pendiente de confirmación\.'/);assert.match(s,/Reintenta los mismos datos sin crear otro movimiento\./)});

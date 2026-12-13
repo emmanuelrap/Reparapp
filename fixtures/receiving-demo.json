@@ -1,0 +1,297 @@
+{
+  "meta": {
+    "fixture_version": 1,
+    "contract": "docs/first-slice-contract.md",
+    "purpose": "receiving-ui-and-relationship-demo",
+    "fictional": true,
+    "sql_seed": false,
+    "auth_sessions": false,
+    "external_calls": false,
+    "initial_state": "preloaded-demo-snapshot-not-rpc-execution"
+  },
+  "mock_actors": [
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "label": "Propietario Demo A"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "label": "Operador Demo A"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "label": "Operador Demo B"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000014",
+      "label": "Sin membresía Demo"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000015",
+      "label": "Operador Inactivo Demo A"
+    }
+  ],
+  "tables": {
+    "businesses": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "name": "Taller Demo A",
+        "industry": "workshop",
+        "currency": "MXN",
+        "timezone": "America/Mazatlan",
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "name": "Taller Demo B",
+        "industry": "workshop",
+        "currency": "MXN",
+        "timezone": "America/Mazatlan",
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z"
+      }
+    ],
+    "business_members": [
+      {
+        "id": "00000000-0000-4000-8000-000000000021",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "user_id": "00000000-0000-4000-8000-000000000011",
+        "role": "owner",
+        "is_active": true,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000022",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "user_id": "00000000-0000-4000-8000-000000000012",
+        "role": "operator",
+        "is_active": true,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000023",
+        "business_id": "00000000-0000-4000-8000-000000000002",
+        "user_id": "00000000-0000-4000-8000-000000000013",
+        "role": "operator",
+        "is_active": true,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000024",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "user_id": "00000000-0000-4000-8000-000000000015",
+        "role": "operator",
+        "is_active": false,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z"
+      }
+    ],
+    "customers": [
+      {
+        "id": "00000000-0000-4000-8000-000000000031",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "name": "Cliente Demo",
+        "phone": null,
+        "address": null,
+        "internal_note": "Primer cliente homónimo ficticio.",
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z",
+        "created_by": "00000000-0000-4000-8000-000000000011",
+        "updated_by": "00000000-0000-4000-8000-000000000011",
+        "version": 1,
+        "archived_at": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000032",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "name": "Cliente Demo",
+        "phone": null,
+        "address": null,
+        "internal_note": "Segundo cliente homónimo ficticio; es una ficha distinta.",
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z",
+        "created_by": "00000000-0000-4000-8000-000000000011",
+        "updated_by": "00000000-0000-4000-8000-000000000011",
+        "version": 1,
+        "archived_at": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000033",
+        "business_id": "00000000-0000-4000-8000-000000000002",
+        "name": "Cliente Demo B",
+        "phone": null,
+        "address": null,
+        "internal_note": null,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z",
+        "created_by": "00000000-0000-4000-8000-000000000013",
+        "updated_by": "00000000-0000-4000-8000-000000000013",
+        "version": 1,
+        "archived_at": null
+      }
+    ],
+    "vehicles": [
+      {
+        "id": "00000000-0000-4000-8000-000000000041",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "description": "Sedán Demo A, color claro",
+        "brand": null,
+        "model": null,
+        "plate": null,
+        "internal_note": null,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z",
+        "created_by": "00000000-0000-4000-8000-000000000011",
+        "updated_by": "00000000-0000-4000-8000-000000000011",
+        "version": 1,
+        "archived_at": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000042",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "description": "Camioneta Demo A, color oscuro",
+        "brand": null,
+        "model": null,
+        "plate": null,
+        "internal_note": null,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z",
+        "created_by": "00000000-0000-4000-8000-000000000011",
+        "updated_by": "00000000-0000-4000-8000-000000000011",
+        "version": 1,
+        "archived_at": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000043",
+        "business_id": "00000000-0000-4000-8000-000000000002",
+        "description": "Vehículo Demo B, color gris",
+        "brand": null,
+        "model": null,
+        "plate": null,
+        "internal_note": null,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z",
+        "created_by": "00000000-0000-4000-8000-000000000013",
+        "updated_by": "00000000-0000-4000-8000-000000000013",
+        "version": 1,
+        "archived_at": null
+      }
+    ],
+    "jobs": [
+      {
+        "id": "00000000-0000-4000-8000-000000000051",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "customer_id": "00000000-0000-4000-8000-000000000031",
+        "intake_reason": "Se trajo por un ruido al avanzar.",
+        "diagnosis": null,
+        "internal_note": null,
+        "status": "new",
+        "estimated_duration_minutes": null,
+        "planned_delivery_date": null,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z",
+        "created_by": "00000000-0000-4000-8000-000000000011",
+        "updated_by": "00000000-0000-4000-8000-000000000011",
+        "version": 1
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000052",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "customer_id": "00000000-0000-4000-8000-000000000032",
+        "intake_reason": "El cliente reportó dificultad para arrancar.",
+        "diagnosis": null,
+        "internal_note": null,
+        "status": "new",
+        "estimated_duration_minutes": null,
+        "planned_delivery_date": null,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z",
+        "created_by": "00000000-0000-4000-8000-000000000011",
+        "updated_by": "00000000-0000-4000-8000-000000000011",
+        "version": 1
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000053",
+        "business_id": "00000000-0000-4000-8000-000000000002",
+        "customer_id": "00000000-0000-4000-8000-000000000033",
+        "intake_reason": "Solicitud de revisión inicial Demo B.",
+        "diagnosis": null,
+        "internal_note": null,
+        "status": "new",
+        "estimated_duration_minutes": null,
+        "planned_delivery_date": null,
+        "created_at": "2026-10-02T15:00:00.000Z",
+        "updated_at": "2026-10-02T15:00:00.000Z",
+        "created_by": "00000000-0000-4000-8000-000000000013",
+        "updated_by": "00000000-0000-4000-8000-000000000013",
+        "version": 1
+      }
+    ],
+    "job_vehicle_details": [
+      {
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "job_id": "00000000-0000-4000-8000-000000000051",
+        "vehicle_id": "00000000-0000-4000-8000-000000000041"
+      },
+      {
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "job_id": "00000000-0000-4000-8000-000000000052",
+        "vehicle_id": "00000000-0000-4000-8000-000000000042"
+      },
+      {
+        "business_id": "00000000-0000-4000-8000-000000000002",
+        "job_id": "00000000-0000-4000-8000-000000000053",
+        "vehicle_id": "00000000-0000-4000-8000-000000000043"
+      }
+    ],
+    "job_events": [
+      {
+        "id": "00000000-0000-4000-8000-000000000061",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "job_id": "00000000-0000-4000-8000-000000000051",
+        "actor_user_id": "00000000-0000-4000-8000-000000000011",
+        "data": {
+          "customer_id": "00000000-0000-4000-8000-000000000031",
+          "vehicle_id": "00000000-0000-4000-8000-000000000041"
+        },
+        "event_type": "job_received",
+        "occurred_at": "2026-10-02T15:00:00.000Z",
+        "job_version": 1,
+        "reason": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000062",
+        "business_id": "00000000-0000-4000-8000-000000000001",
+        "job_id": "00000000-0000-4000-8000-000000000052",
+        "actor_user_id": "00000000-0000-4000-8000-000000000011",
+        "data": {
+          "customer_id": "00000000-0000-4000-8000-000000000032",
+          "vehicle_id": "00000000-0000-4000-8000-000000000042"
+        },
+        "event_type": "job_received",
+        "occurred_at": "2026-10-02T15:00:00.000Z",
+        "job_version": 1,
+        "reason": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000063",
+        "business_id": "00000000-0000-4000-8000-000000000002",
+        "job_id": "00000000-0000-4000-8000-000000000053",
+        "actor_user_id": "00000000-0000-4000-8000-000000000013",
+        "data": {
+          "customer_id": "00000000-0000-4000-8000-000000000033",
+          "vehicle_id": "00000000-0000-4000-8000-000000000043"
+        },
+        "event_type": "job_received",
+        "occurred_at": "2026-10-02T15:00:00.000Z",
+        "job_version": 1,
+        "reason": null
+      }
+    ],
+    "operation_receipts": []
+  }
+}

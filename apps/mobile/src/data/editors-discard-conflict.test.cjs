@@ -1,0 +1,6 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{ServiceEditDraftStore}=require('./service-edit-drafts.ts'),{MaterialEditDraftStore}=require('./material-edit-drafts.ts'),{emptyItem}=require('../domain/job-items.ts');
+for(const kind of ['service','material'])test(`descarte de ${kind} no elimina otra edición`,async()=>{
+ const id='00000000-0000-4000-8000-000000000001',scope={actorId:id,businessId:id,jobId:id};let raw=null;const storage={async getItem(){return raw},async setItem(k,v){raw=v},async removeItem(){raw=null}},Store=kind==='service'?ServiceEditDraftStore:MaterialEditDraftStore,a=new Store(storage),b=new Store(storage);
+ const {kind:_,templateId,saveTemplate,...fields}=emptyItem(kind);const before=kind==='service'?{schema_version:1,itemId:id,expectedVersion:1,originalStatus:'requested',fields:{name:'A',description:'',note:'',price:'',warrantyMonths:'',coverage:'',exclusions:''},pending:null}:{schema_version:1,itemId:id,expectedVersion:1,fields:{...fields,name:'A'},pending:null};const after={...before,fields:{...before.fields,name:'B'}};
+ await a.write(scope,before);await b.write(scope,after);assert.equal(await a.discardIfUnchanged(scope,before),false);assert.deepEqual(await b.read(scope),after);assert.equal(await b.discardIfUnchanged(scope,after),true);assert.equal(await b.read(scope),null);
+});

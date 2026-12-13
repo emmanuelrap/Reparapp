@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),path=require('node:path');
+const {SettingsDrafts}=require('../data/business-settings.ts'),{defaultSettings,normalizeSettings}=require('../domain/business-settings.ts'),{ItemError}=require('../domain/job-items.ts');
+test('settings retains a concurrently replaced local draft after simulated confirmation',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'BusinessSettingsScreen.tsx'),'utf8'),tree=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let save;
+ function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='save'&&n.initializer&&ts.isArrowFunction(n.initializer))save=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(save);const js=ts.transpileModule(`return ${save.getText(tree)};`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ const actor='00000000-0000-4000-8000-000000000001',a='00000000-0000-4000-8000-000000000002',b='00000000-0000-4000-8000-000000000003',scope={actorId:actor,businessId:actor},fields=defaultSettings();
+ const request=normalizeSettings({business_id:actor,operation_key:a,expected_version:1,fields}),draft={expectedVersion:1,fields,pending:request};
+ const otherFields={...fields,signature:'Otra firma'},otherRequest=normalizeSettings({business_id:actor,operation_key:b,expected_version:1,fields:otherFields}),other={expectedVersion:1,fields:otherFields,pending:otherRequest};
+ let raw=null,ready=true,closed=0,error='';const storage={async getItem(){return raw},async setItem(k,v){raw=v},async removeItem(){raw=null}},drafts=new SettingsDrafts(storage),second=new SettingsDrafts(storage);
+ const deps={copyActive:false,draft,ready:true,latest:{current:draft},editorDrafts:{write:(...a)=>drafts.write(...a),clear:(...a)=>drafts.clear(...a)},setReady(v){ready=v},lock:{current:false},setBusy(){},setError(v){error=v},setField(){},normalizeSettings,scope,randomUUID(){throw Error('unexpected')},drafts,alive:{current:true},setDraftError(){},setUnconfirmedCapture(){},setDraft(){},service:{async write(){await second.releasePending(scope,a);await second.write(scope,other)}},onSaved(){closed++},ItemError,settingsError:()=> 'storage error',setTemplatesOpen(){},settingsLimits:{}};
+ await new Function(...Object.keys(deps),js)(...Object.values(deps))();assert.equal(closed,0);assert.equal(ready,false);assert.match(error,/ajustes se guardaron/);assert.deepEqual(await drafts.read(scope),other);
+});

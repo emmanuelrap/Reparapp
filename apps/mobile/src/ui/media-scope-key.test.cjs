@@ -1,0 +1,2 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),{join}=require('node:path');
+test('media panel remount key matches actor business and job scope',()=>{const s=readFileSync(join(__dirname,'WorkshopApp.tsx'),'utf8');assert.match(s,/<JobMediaPanel key=\{"media:"\+actorId\+":"\+workshop\.id\+":"\+detail\.job\.id\} scope=\{\{actorId,businessId:workshop\.id,jobId:detail\.job\.id\}\}/)});

@@ -1,0 +1,8 @@
+import type {JobDetail} from '../domain/types';
+import type {JobItem} from '../domain/job-items';
+import type {PaymentSummary} from '../domain/job-payments';
+export const id='00000000-0000-4000-8000-000000000001',actor='00000000-0000-4000-8000-000000000002';
+const audit={version:1,created_at:'2026-10-06T12:00:00Z',updated_at:'2026-10-06T12:00:00Z',created_by:actor,updated_by:actor};
+export const detail:JobDetail={job:{...audit,id,business_id:id,customer_id:id,intake_reason:'INTERNAL_INTAKE',diagnosis:'INTERNAL_DIAGNOSIS',internal_note:'INTERNAL_JOB',status:'in_progress',estimated_duration_minutes:null,planned_delivery_date:null},customer:{...audit,id,business_id:id,name:'Cliente',phone:'3111234567',address:'INTERNAL_ADDRESS',internal_note:'INTERNAL_CUSTOMER',archived_at:null},vehicle:{...audit,id,business_id:id,description:'Auto',brand:null,model:null,plate:'ABC123',customer_id:id,internal_note:'INTERNAL_CAR',archived_at:null},events:[]};
+export const item:JobItem={id,created_at:audit.created_at,created_by:actor,business_id:id,job_id:id,kind:'material',service_template_id:null,name:'Radiador',description:'INTERNAL_DESCRIPTION',note:'INTERNAL_NOTE',quantity_milli:1000,unit:'pieza',unit_price_cents:150000,purchase_cost_cents:98765,supplied_by:'workshop',material_status:'pending',store_name:'INTERNAL_STORE',purchased_on:'2026-10-06',warranty_months:3,warranty_coverage:'INTERNAL_COVERAGE',warranty_exclusions:'INTERNAL_EXCLUSION'};
+export const payments:PaymentSummary={business_id:id,job_id:id,job_version:1,status:'in_progress',day:'2026-10-06',total_registered_cents:150000,item_count:1,unpriced_count:0,paid_cents:50000,entries:[]};

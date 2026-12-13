@@ -1,0 +1,9 @@
+import assert from 'node:assert/strict';import test from 'node:test';
+import {attentionConfirmation,focusAttentionFeedback} from './attention-feedback';
+import type {AttentionRequest} from '../data/attention';
+const r={action:'done',job_id:'00000000-0000-4000-8000-000000000123',scheduled_on:null} as AttentionRequest;
+function node(visible=true,connected=true){let calls=0;return {isConnected:connected,getClientRects:()=>({length:visible?1:0}),focus:()=>{calls++;},get calls(){return calls;}};}
+test('confirmation names the completed action, date and job for all actions',()=>{assert.equal(attentionConfirmation(r),'Aviso marcado como atendido · Trabajo 000123.');assert.equal(attentionConfirmation({...r,action:'snooze',scheduled_on:'2026-10-13'}),'Aviso pospuesto al 2026-10-13 · Trabajo 000123.');assert.equal(attentionConfirmation({...r,action:'create',scheduled_on:'2026-10-13'}),'Recordatorio guardado para el 2026-10-13 · Trabajo 000123.');});
+test('removed action or body focus moves to the persistent result',()=>{const target=node(),origin=node(false,false),body=node();for(const active of [body,origin,null])assert.equal(focusAttentionFeedback(target as unknown as HTMLElement,origin as unknown as Element,{activeElement:active,body} as unknown as Document),true);assert.equal(target.calls,3);});
+test('result does not steal focus from another live control',()=>{const target=node(),origin=node(),other=node(),body=node();assert.equal(focusAttentionFeedback(target as unknown as HTMLElement,origin as unknown as Element,{activeElement:other,body} as unknown as Document),false);assert.equal(target.calls,0);});
+test('hidden or unmounted result cannot receive completion focus',()=>{const body=node();for(const target of [node(false),node(true,false),null]){assert.equal(focusAttentionFeedback(target as unknown as HTMLElement,null,{activeElement:body,body} as unknown as Document),false);if(target)assert.equal(target.calls,0);}});

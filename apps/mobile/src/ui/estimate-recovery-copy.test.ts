@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+test('estimate pending label does not claim durable storage',()=>{const source=readFileSync(new URL('./JobEstimatesPanel.tsx',import.meta.url),'utf8');assert.match(source,/pending&&ready&&!storageError\?<><Text>Hay un intento pendiente\./);assert.doesNotMatch(source,/la captura está protegida/);});

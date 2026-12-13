@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),path=require('node:path');const {InterventionJournal}=require('../data/claim-interventions.ts'),{ReplacementJournal}=require('../data/material-replacements.ts'),{ItemError}=require('../domain/job-items.ts');
+test('intervention and replacement retry the same request after uncertain local persistence',async()=>{
+ const actor='00000000-0000-4000-8000-000000000001',key='00000000-0000-4000-8000-000000000002',id='00000000-0000-4000-8000-000000000003',scope={actorId:actor,businessId:actor,jobId:actor};
+ for(const kind of ['intervention','replacement']){
+  const file=kind==='intervention'?'ClaimInterventionsPanel.tsx':'MaterialReplacementsPanel.tsx',source=fs.readFileSync(path.join(__dirname,file),'utf8'),tree=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let save;function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='save'&&n.initializer&&ts.isArrowFunction(n.initializer))save=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(save);const js=ts.transpileModule(`return ${save.getText(tree)};`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+  const request=kind==='intervention'?{business_id:actor,job_id:actor,claim_id:id,expected_version:1,operation_key:key}:{business_id:actor,job_id:actor,claim_id:id,item_id:id,operation_key:key};
+  let raw=null,first=true,pending=null,sends=0,sent=null,refresh=0;const storage={async getItem(){return raw},async setItem(k,v){raw=v;if(first){first=false;throw Error('lost acknowledgement')}},async removeItem(){raw=null}},journal=kind==='intervention'?new InterventionJournal(storage):new ReplacementJournal(storage);
+  const invoke=async()=>{const write=async(s,r)=>{sends++;sent=r},deps={lock:{current:false},ready:true,readState:{current:{loading:false,error:'',data:{}}},storageError:'',setBusy(){},setError(){},pending,journal,scope,setPending(v){pending=v},service:{create:write,link:write},setSelected(){},setConfirm(){},resource:{retry(){refresh++}},ItemError,setStorageError(){}};await new Function(...Object.keys(deps),js)(...Object.values(deps))(pending??request)};
+  await invoke();assert.deepEqual(pending,request,kind);assert.deepEqual(await journal.read(scope),request);assert.equal(sends,0);
+  await invoke();assert.equal(sends,1);assert.deepEqual(sent,request);assert.equal(await journal.read(scope),null);assert.equal(pending,null);assert.equal(refresh,1);
+ }
+});

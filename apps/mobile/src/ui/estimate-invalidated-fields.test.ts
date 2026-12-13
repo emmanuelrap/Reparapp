@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import test from 'node:test';import ts from 'typescript';
+test('invalidated estimate decision clears its note and channel and informs the user',()=>{
+ const s=readFileSync(new URL('./JobEstimatesPanel.tsx',import.meta.url),'utf8'),tree=ts.createSourceFile('screen.tsx',s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let effect:ts.ArrowFunction|undefined;
+ function visit(n:ts.Node){if(ts.isCallExpression(n)&&n.expression.getText(tree)==='useEffect'&&n.arguments[0]&&ts.isArrowFunction(n.arguments[0])&&n.arguments[0].getText(tree).includes("setChannel('in_person')"))effect=n.arguments[0];ts.forEachChild(n,visit)}visit(tree);assert.ok(effect);
+ const js=ts.transpileModule(`return (${effect.getText(tree)});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;let note='Nota anterior',channel='phone',error='',decision:string|null='accepted';const target={current:{estimateId:'fixture'}};
+ const run=new Function('decision','closed','owner','decisionCurrent','decisionTarget','setDecision','setNote','setChannel','setError','pending','busy',js)(decision,false,true,false,target,(v:string|null)=>{decision=v},(v:string)=>{note=v},(v:string)=>{channel=v},(v:string)=>{error=v},null,false);run();assert.equal(decision,null);assert.equal(target.current,null);assert.equal(note,'');assert.equal(channel,'in_person');assert.match(error,/respuesta sin guardar se descartó/);
+});
+test('invalidated decision does not claim a pending submitted response was discarded',()=>{
+ const s=readFileSync(new URL('./JobEstimatesPanel.tsx',import.meta.url),'utf8'),tree=ts.createSourceFile('screen.tsx',s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let effect:ts.ArrowFunction|undefined;
+ function visit(n:ts.Node){if(ts.isCallExpression(n)&&n.expression.getText(tree)==='useEffect'&&n.arguments[0]&&ts.isArrowFunction(n.arguments[0])&&n.arguments[0].getText(tree).includes("setChannel('in_person')"))effect=n.arguments[0];ts.forEachChild(n,visit)}visit(tree);assert.ok(effect);
+ const js=ts.transpileModule(`return (${effect.getText(tree)});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;let error='No se confirmó el guardado.',decision:string|null='accepted';const target={current:{estimateId:'fixture'}};
+ const run=new Function('decision','closed','owner','decisionCurrent','decisionTarget','setDecision','setNote','setChannel','setError','pending','busy',js)(decision,false,true,false,target,(v:string|null)=>{decision=v},()=>{},()=>{},(v:string)=>{error=v},{action:'respond'},false);run();assert.equal(decision,null);assert.equal(error,'No se confirmó el guardado.');
+});
+test('invalidated decision while preparing does not claim the active attempt was discarded',()=>{
+ const s=readFileSync(new URL('./JobEstimatesPanel.tsx',import.meta.url),'utf8'),tree=ts.createSourceFile('screen.tsx',s,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let effect:ts.ArrowFunction|undefined;
+ function visit(n:ts.Node){if(ts.isCallExpression(n)&&n.expression.getText(tree)==='useEffect'&&n.arguments[0]&&ts.isArrowFunction(n.arguments[0])&&n.arguments[0].getText(tree).includes("setChannel('in_person')"))effect=n.arguments[0];ts.forEachChild(n,visit)}visit(tree);assert.ok(effect);
+ const js=ts.transpileModule(`return (${effect.getText(tree)});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;let error='';const run=new Function('decision','closed','owner','decisionCurrent','decisionTarget','setDecision','setNote','setChannel','setError','pending','busy',js)('accepted',false,true,false,{current:{}},()=>{},()=>{},()=>{},(v:string)=>{error=v},null,true);run();assert.equal(error,'');
+});

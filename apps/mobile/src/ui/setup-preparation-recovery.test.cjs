@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),path=require('node:path');
+function callback(file){const source=fs.readFileSync(path.join(__dirname,file),'utf8'),tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let fn;function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='save'&&n.initializer&&ts.isArrowFunction(n.initializer))fn=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(fn);return ts.transpileModule(`return ${fn.getText(tree)};`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText}
+test('setup and sector preserve the recovered local intent when preparation fails',async()=>{
+ for(const kind of ['owner','sector'])for(const scenario of ['same','other','read-fails']){
+  const request=kind==='owner'?{operation_key:'new',name:'Nombre',username:null,business_name:'Local',sector:'mobile',timezone:'America/Mexico_City',contact_phone:null}:{operation_key:'new',business_id:'business',expected_version:2,sector:'mobile'};
+  const stored={...request,operation_key:'old',sector:'computers'};let visible=null,displayed=null,remote=0;
+  const journal={async write(){throw Error('uncertain')},async read(){if(scenario==='read-fails')throw Error('read');return scenario==='other'?stored:request},async clear(){throw Error('unexpected')}};
+  const deps={lock:{current:false},ready:true,setBusy(){},setError(){},setField(){},setConfirm(){},pending:null,normalizeOwnerSetup:()=>request,randomUUID:()=>request.operation_key,name:'Nombre',username:'',businessName:'Local',sector:'mobile',timezone:request.timezone,phone:'',journal,actorId:'actor',businessId:'business',r:{data:{version:2},retry(){}},value:'mobile',setPending(v){visible=v},setValue(v){displayed=v},setName(){},setUsername(){},setBusinessName(){},setSector(v){displayed=v},setTimezone(){},setPhone(){},service:{async complete(){remote++},async change(){remote++}},onDone(){},onSaved(){},setContactPending(){},setValidationAttempt(){},ItemError:class extends Error{},setupError:()=> 'error'};
+  await new Function(...Object.keys(deps),callback(kind==='owner'?'OwnerSetupScreen.tsx':'BusinessSectorPanel.tsx'))(...Object.values(deps))();
+  assert.deepEqual(visible,scenario==='other'?stored:request,`${kind} ${scenario}`);if(scenario==='other')assert.equal(displayed,stored.sector);assert.equal(remote,0);
+ }
+});

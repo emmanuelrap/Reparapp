@@ -1,0 +1,6 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+test('service conflict copy distinguishes explicit catalog change without exposing technical identifier',()=>{const s=fs.readFileSync(path.join(__dirname,'ItemEditConflictCopy.tsx'),'utf8');assert.match(s,/f\.templateId===undefined\?\[\]:\[\['Tipo de servicio',f\.templateId\?'Del catálogo':'Personalizado'\]\]/);assert.doesNotMatch(s,/\['Ficha de servicio',f\.templateId\]/);assert.match(s,/\['Nombre',f\.name\]/)});
+
+test('material states share one set of labels across copy, options and item summary',()=>{const {materialStatusLabels}=require('./material-status-labels.ts');assert.deepEqual(materialStatusLabels,{pending:'Pendiente',acquired:'Conseguido',used:'Utilizado'});for(const name of ['ItemEditConflictCopy.tsx','MaterialOptions.tsx','JobItemsPanel.tsx'])assert.match(fs.readFileSync(path.join(__dirname,name),'utf8'),/materialStatusLabels\[/)});
+
+test('conflict copy identifies material unit amounts and service labor without calculating totals',()=>{const s=fs.readFileSync(path.join(__dirname,'ItemEditConflictCopy.tsx'),'utf8');assert.match(s,/kind==='material'\?'Precio unitario \(MXN\)':'Mano de obra \(MXN\)'/);assert.match(s,/\['Costo unitario \(MXN\)',f.cost\]/);assert.doesNotMatch(s,/lineTotal|itemTotals/)});

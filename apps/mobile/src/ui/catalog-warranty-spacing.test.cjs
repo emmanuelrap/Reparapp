@@ -1,0 +1,2 @@
+const assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),test=require('node:test'),path=require('node:path');
+for(const file of ['ServiceCatalogScreen.tsx','SupplyCatalogScreen.tsx'])test(file+' spaces warranty explanation and fields',()=>{const s=readFileSync(path.join(__dirname,file),'utf8');assert.match(s,/<View style=\{styles\.gap\}><Text>Se copia al trabajo[\s\S]*?input\('warrantyMonths'[\s\S]*?input\('exclusions'[\s\S]*?<\/View>/)});

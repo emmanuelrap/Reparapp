@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+test('pending media does not claim durable storage after an uncertain write',()=>{const s=readFileSync(new URL('./JobMediaPanel.tsx',import.meta.url),'utf8');assert.match(s,/Si hubo un error de almacenamiento, no cierres la app hasta resolverlo/);assert.doesNotMatch(s,/Se conservan los mismos datos y archivo para evitar duplicados/);});

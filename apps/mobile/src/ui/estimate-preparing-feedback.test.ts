@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+test('estimate preparation communicates busy state before the pending intention is available',()=>{const s=readFileSync(new URL('./JobEstimatesPanel.tsx',import.meta.url),'utf8');assert.match(s,/busy&&!pending\?<Text accessibilityLiveRegion="polite">Preparando guardado…<\/Text>/);assert.match(s,/disabled=\{blocked\} loading=\{busy\} onPress=\{\(\)=>\{if\(latest&&decision&&decisionCurrent\)void save/);});

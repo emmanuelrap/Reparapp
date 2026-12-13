@@ -1,0 +1,11 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),path=require('node:path');const {SubscriptionJournal}=require('../data/subscriptions.ts');
+test('subscription retries the same simulated intent after uncertain local persistence',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'SubscriptionScreen.tsx'),'utf8'),tree=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let pay;
+ function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='pay'&&n.initializer&&ts.isArrowFunction(n.initializer))pay=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(pay);const js=ts.transpileModule(`return ${pay.getText(tree)};`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ const actor='00000000-0000-4000-8000-000000000001',key='00000000-0000-4000-8000-000000000002',scope={actorId:actor,businessId:actor};let raw=null,first=true,pending=null,receipt=null,remote=0,sent=null;
+ const storage={async getItem(){return raw},async setItem(k,v){raw=v;if(first){first=false;throw Error('uncertain')}},async removeItem(){raw=null}};const journal=new SubscriptionJournal(storage);
+ const snapshot={catalog:{plans:[{code:'business',periods:[{months:1,amount_cents:29900}]}],price_version:1}};
+ const invoke=async()=>{const deps={guard:{current:false},readState:{current:{loading:false,error:'',data:undefined}},snapshot,resource:{loading:false,error:''},setBusy(){},setError(){},plan:'business',months:1,pending,current:null,scope,randomUUID:()=>key,receipt,finish:async(r)=>{assert.equal(await journal.clear(scope,r.operation_key),true);pending=null},journal,setPending(v){pending=v},service:{async checkout(s,r){remote++;sent=r;return {operation_key:r.operation_key}}},setReceipt(v){receipt=v},subscriptionErrorMessage:()=> 'error'};await new Function(...Object.keys(deps),js)(...Object.values(deps))()};
+ await invoke();const stored=await journal.read(scope);assert.deepEqual(pending,stored);assert.equal(stored.operation_key,key);assert.equal(stored.quoted_amount_cents,29900);assert.equal(remote,0);
+ await invoke();assert.equal(remote,1);assert.deepEqual(sent,stored);assert.equal(await journal.read(scope),null);assert.equal(pending,null);assert.equal(receipt.operation_key,key);
+});

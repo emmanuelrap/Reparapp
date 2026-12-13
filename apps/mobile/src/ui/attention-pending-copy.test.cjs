@@ -1,0 +1,2 @@
+const assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),test=require('node:test');
+test('pending reminder does not claim a confirmed change',()=>{const s=readFileSync(require('node:path').join(__dirname,'AttentionScreen.tsx'),'utf8');assert.match(s,/title="Cambio pendiente de resolución"/);assert.match(s,/intento sigue pendiente de resolver/);assert.doesNotMatch(s,/title="Cambio guardado"/)});

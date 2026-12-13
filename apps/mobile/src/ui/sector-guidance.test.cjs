@@ -1,0 +1,2 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {readFileSync}=require('node:fs');const {join}=require('node:path');
+test('sector change guidance uses the shared body style',()=>{const s=readFileSync(join(__dirname,'BusinessSectorPanel.tsx'),'utf8');for(const text of ['Cambia los valores iniciales para nuevas fichas. No cambia el tipo, identificación, servicios, pagos ni garantías de los registros existentes.','Selecciona un giro distinto para guardar.'])assert.ok(s.includes(`<Text variant="bodyMedium">${text}</Text>`))});

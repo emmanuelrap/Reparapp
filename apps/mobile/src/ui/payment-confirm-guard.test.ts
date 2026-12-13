@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import test from 'node:test';import ts from 'typescript';
+test('payment confirmation respects cancellation but keeps corrections and delivered settlement available',()=>{
+ const source=readFileSync(new URL('./PaymentsPanel.tsx',import.meta.url),'utf8'),tree=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let confirm:ts.ArrowFunction|undefined;
+ function visit(n:ts.Node){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='confirm'&&n.initializer&&ts.isArrowFunction(n.initializer))confirm=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(confirm);
+ const js=ts.transpileModule(`return (${confirm.getText(tree)});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ function run(action:'record'|'void',status:'cancelled'|'delivered',loading=false,owner=true){let dialog='';const current={current:{action}};const resource={data:{status,day:'2026-11-04'},loading,error:''};const fn=new Function('copyActive','ready','saving','current','resource','setFeedback','requestFor','ItemError','setError','setDialog','paymentFieldFeedback','setValidationAttempt','paymentErrorMessage','owner',js)(false,true,{current:false},current,resource,()=>{},()=>({action,paid_on:'2026-11-04'}),Error,()=>{},(v:string)=>{dialog=v},()=>null,()=>{},()=> 'error',owner);fn();return dialog;}
+ assert.equal(run('record','cancelled'),'');assert.equal(run('record','delivered'),'save');assert.equal(run('void','cancelled'),'save');assert.equal(run('void','cancelled',false,false),'');assert.equal(run('record','delivered',true),'');
+});

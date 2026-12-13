@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import test from 'node:test';
+test('catalog waiting message applies only before owner access is resolved',()=>{for(const file of ['SupplyCatalogScreen.tsx','ServiceCatalogScreen.tsx']){const text=readFileSync(new URL(file,import.meta.url),'utf8');assert.match(text,/owner&&!resource\.data&&!draft\.pending\?<Text>Espera a que se confirme/);assert.match(text,/!owner\|\|resource\.data\?\.role==='operator'\?<Text>Consulta del catálogo/);}});

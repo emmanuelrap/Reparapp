@@ -1,0 +1,2 @@
+const assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),path=require('node:path'),test=require('node:test');
+for(const [file,fragment] of [['BusinessLocationsScreen.tsx','El plan no incluye lugares para trabajadores'],['SubscriptionScreen.tsx','Sin lugares para trabajadores']])test(file+' explains zero capacity',()=>{const s=readFileSync(path.join(__dirname,file),'utf8');assert.ok(s.includes(fragment));assert.match(s,/max_workers_per_location===0/)});

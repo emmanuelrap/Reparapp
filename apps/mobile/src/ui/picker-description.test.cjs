@@ -1,0 +1,2 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {readFileSync}=require('node:fs');const {join}=require('node:path');
+test('business setup pickers use shared readable secondary text',()=>{for(const file of ['RepairSectorPicker.tsx','TimezonePicker.tsx']){const s=readFileSync(join(__dirname,file),'utf8');assert.match(s,/descriptionStyle=\{typography\.bodySmall\}/);assert.match(s,/descriptionNumberOfLines=\{0\}/)}});

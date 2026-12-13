@@ -1,0 +1,8 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const tree=ts.createSourceFile('TeamScreen.tsx',fs.readFileSync(path.join(__dirname,'TeamScreen.tsx'),'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let effect;
+function visit(n){if(ts.isCallExpression(n)&&n.expression.getText(tree)==='useEffect'&&n.arguments[0]?.getText(tree).includes('handledCreate.current'))effect=n.arguments[0];ts.forEachChild(n,visit)}visit(tree);assert.ok(effect);
+const code=ts.transpileModule(`return (${effect.getText(tree)});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+function run({settled=1,handled=0,error='error',field='',active=true}={}){const calls=[],origin={},createOrigin={current:origin},handledCreate={current:handled},deps={createSettled:settled,handledCreate,createOrigin,Platform:{OS:'web'},routeActive:{current:active},error,field,focusAttentionFeedback:(...x)=>calls.push(x),document:{getElementById:id=>id},errorId:'error',headingId:'heading'};new Function(...Object.keys(deps),code)(...Object.values(deps))();return {calls,createOrigin,origin};}
+test('a settled invitation error targets the persistent error',()=>{const r=run();assert.equal(r.calls[0][0],'error');assert.equal(r.calls[0][1],r.origin);assert.equal(r.createOrigin.current,undefined)});
+test('a confirmed invitation returns focus to its heading',()=>{assert.equal(run({error:''}).calls[0][0],'heading')});
+test('invitation feedback does not reclaim focus on route exit or for field-only errors',()=>{assert.equal(run({active:false}).calls.length,0);assert.equal(run({error:'',field:'email'}).calls.length,0);assert.equal(run({settled:1,handled:1}).calls.length,0)});

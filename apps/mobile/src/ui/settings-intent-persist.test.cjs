@@ -1,0 +1,13 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),path=require('node:path');
+const {SettingsDrafts}=require('../data/business-settings.ts'),{DraftEditSession}=require('../data/draft-edit-session.ts'),{defaultSettings,normalizeSettings,settingsError}=require('../domain/business-settings.ts'),{ItemError}=require('../domain/job-items.ts');
+const source=fs.readFileSync(path.join(__dirname,'BusinessSettingsScreen.tsx'),'utf8'),tree=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let save;
+function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='save')save=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(save);const js=ts.transpileModule(`return ${save.getText(tree)};`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+for(const mode of ['before','after'])test(`failed local intent persistence ${mode} commit never dispatches settings`,async()=>{
+ const actor='00000000-0000-4000-8000-000000000001',op='00000000-0000-4000-8000-000000000002',scope={actorId:actor,businessId:actor},fields={...defaultSettings(),signature:'Captura ficticia'},draft={expectedVersion:0,fields,pending:null};let raw=null,fail=false,visible=draft,error='',sent=0,closed=0,sentRequest=null;
+ const storage={async getItem(){return raw},async setItem(k,v){if(fail&&JSON.parse(v).pending){if(mode==='after')raw=v;throw Error('write failed')}raw=v},async removeItem(){raw=null}};
+ const drafts=new SettingsDrafts(storage);await drafts.write(scope,draft);const editor=new DraftEditSession(drafts);await editor.initialize(scope);fail=true;
+ const deps={copyActive:false,draft,ready:true,latest:{current:draft},editorDrafts:editor,setReady(){},lock:{current:false},setBusy(){},setError:v=>error=v,setField(){},normalizeSettings,scope,randomUUID:()=>op,drafts,alive:{current:true},setDraftError(){},setUnconfirmedCapture(){},setDraft:v=>visible=v,service:{async write(s,r){sent++;sentRequest=r}},onSaved(){closed++},ItemError,settingsError,setTemplatesOpen(){},settingsLimits:{}};
+ await new Function(...Object.keys(deps),js)(...Object.values(deps))();assert.equal(sent,0);assert.equal(closed,0);assert.match(error,/no se pudo conservar/i);assert.equal(visible.pending.operation_key,op);
+ const recovered=await new SettingsDrafts(storage).read(scope);assert.equal(recovered.fields.signature,fields.signature);assert.equal(recovered.pending?.operation_key??null,mode==='after'?op:null);
+ fail=false;deps.draft=visible;await new Function(...Object.keys(deps),js)(...Object.values(deps))();assert.equal(sent,1);assert.equal(sentRequest.operation_key,op);assert.equal(closed,1);assert.equal(await drafts.read(scope),null);
+});

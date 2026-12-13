@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {draftSavedCopy,inviteLinkLifetimeCopy,pendingTabWarning} from './draft-storage-copy';
+test('saved draft copy explains tab lifetime on web and device storage on native',()=>{assert.match(draftSavedCopy('web'),/pestaña.*perderse.*cierras/);assert.match(draftSavedCopy('android'),/dispositivo/);assert.match(draftSavedCopy('ios'),/dispositivo/);});
+test('invitation link warns about tab lifetime only on web',()=>{assert.match(inviteLinkLifetimeCopy('web'),/pestaña.*perderse.*cierras/);assert.match(inviteLinkLifetimeCopy('android'),/dispositivo/);assert.match(inviteLinkLifetimeCopy('ios'),/dispositivo/);});
+test('pending tab warning only applies to web session storage',()=>{assert.match(pendingTabWarning('web'),/No cierres esta pestaña/);assert.equal(pendingTabWarning('android'),'');assert.equal(pendingTabWarning('ios'),'');});

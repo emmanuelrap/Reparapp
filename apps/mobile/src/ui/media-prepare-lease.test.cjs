@@ -1,0 +1,12 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+test('preparation keeps its lease until the prepared draft finishes persisting',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'JobMediaPanel.tsx'),'utf8'),tree=ts.createSourceFile('panel.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let method;function visit(n){if(ts.isFunctionDeclaration(n)&&n.name?.text==='prepare')method=n;ts.forEachChild(n,visit)}visit(tree);assert.ok(method);
+ const js=ts.transpileModule(`${method.getText(tree)};return prepare;`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ let finish,entered,released=0;const gate=new Promise(r=>finish=r),started=new Promise(r=>entered=r),deps={AbortController,controller:{current:null},active:{current:true},setBusy(){},setProgress(){},setNotice(){},scope:{},MediaDraftConflict:class extends Error{},runtime:{async hold(){return {release(){released++}}},async prepare(){return {uri:'ficticio'}}},async persist(){entered();await gate}};
+ const prepare=new Function(...Object.keys(deps),js)(...Object.values(deps));const running=prepare({id:'id',source:{},quality:'1080'});await started;assert.equal(released,0);finish();await running;assert.equal(released,1);
+});
+test('preparation releases its lease if persisting fails or the panel unmounts',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'JobMediaPanel.tsx'),'utf8'),tree=ts.createSourceFile('panel.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let method;function visit(n){if(ts.isFunctionDeclaration(n)&&n.name?.text==='prepare')method=n;ts.forEachChild(n,visit)}visit(tree);
+ const js=ts.transpileModule(`${method.getText(tree)};return prepare;`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ for(const unmount of [false,true]){let released=0;const active={current:true},deps={AbortController,controller:{current:null},active,setBusy(){},setProgress(){},setNotice(){},scope:{},MediaDraftConflict:class extends Error{},runtime:{async hold(){return {release(){released++}}},async prepare(){if(unmount)active.current=false;return {uri:'ficticio'}}},async persist(){throw Error('Fallo ficticio')}};const prepare=new Function(...Object.keys(deps),js)(...Object.values(deps));if(unmount)await prepare({id:'id',source:{},quality:'1080'});else await assert.rejects(prepare({id:'id',source:{},quality:'1080'}));assert.equal(released,1);}
+});

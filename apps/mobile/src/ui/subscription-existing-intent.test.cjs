@@ -1,0 +1,10 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript'),path=require('node:path');const {SubscriptionJournal}=require('../data/subscriptions.ts');
+test('subscription recovers a different stored intent without overwriting or checkout',async()=>{
+ const source=fs.readFileSync(path.join(__dirname,'SubscriptionScreen.tsx'),'utf8'),tree=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let pay;
+ function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='pay'&&n.initializer&&ts.isArrowFunction(n.initializer))pay=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(pay);const js=ts.transpileModule(`return ${pay.getText(tree)};`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ const actor='00000000-0000-4000-8000-000000000001',old='00000000-0000-4000-8000-000000000002',next='00000000-0000-4000-8000-000000000003',scope={actorId:actor,businessId:actor};
+ const previous={business_id:actor,action:'checkout',operation_key:old,plan_code:'personal',months:3,expected_version:0,price_version:1,quoted_amount_cents:79900,acknowledge_simulation:true};let raw=null,pending=null,remote=0;
+ const storage={async getItem(){return raw},async setItem(k,v){raw=v},async removeItem(){raw=null}},journal=new SubscriptionJournal(storage);await journal.begin(scope,previous);
+ const deps={guard:{current:false},readState:{current:{loading:false,error:'',data:undefined}},snapshot:{catalog:{plans:[{code:'business',periods:[{months:1,amount_cents:29900}]}],price_version:1}},resource:{loading:false,error:''},setBusy(){},setError(){},plan:'business',months:1,pending:null,current:null,scope,randomUUID:()=>next,receipt:null,finish(){throw Error('unexpected')},journal,setPending(v){pending=v},service:{async checkout(){remote++}},setReceipt(){},subscriptionErrorMessage:()=> 'error'};
+ await new Function(...Object.keys(deps),js)(...Object.values(deps))();assert.deepEqual(pending,previous);assert.deepEqual(await journal.read(scope),previous);assert.equal(remote,0);
+});

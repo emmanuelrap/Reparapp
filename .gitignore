@@ -1,0 +1,17 @@
+# Local generated skill index
+.atl/
+
+# Secrets and local dependencies
+.env
+.env.*
+!.env.example
+node_modules/
+.expo/
+
+# Local service state
+supabase/.temp/
+supabase/.branches/
+
+# Local-only synthetic login; never bundle or publish
+apps/mobile/.dev-login.json
+apps/mobile/.dev-test-accounts.json

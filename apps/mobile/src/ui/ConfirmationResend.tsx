@@ -1,0 +1,9 @@
+import {useEffect,useRef,useState} from 'react';import {Text} from 'react-native-paper';import type {WorkerSignup} from '../data/worker-signup';import {ItemError} from '../domain/job-items';import {ActionButton,DataState} from './components';
+import {InfoHint} from './secondary-feedback';
+export function ConfirmationResend({signup,email,initialWait=60}:{signup:WorkerSignup;email:string;initialWait?:number}){
+ const [busy,setBusy]=useState(false),[remaining,setRemaining]=useState(initialWait),[error,setError]=useState(''),[sent,setSent]=useState(false);const lock=useRef(false),alive=useRef(true);
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+ useEffect(()=>{if(remaining<=0)return;const timer=setTimeout(()=>setRemaining(n=>Math.max(0,n-1)),1000);return()=>clearTimeout(timer);},[remaining]);
+ const resend=async()=>{if(lock.current||remaining>0)return;lock.current=true;setBusy(true);setError('');setSent(false);try{await signup.resend(email);if(alive.current){setSent(true);setRemaining(60);}}catch(e){if(alive.current){if(e instanceof ItemError&&e.code==='RATE_LIMIT')setRemaining(60);setError(e instanceof ItemError&&e.code==='RATE_LIMIT'?'Espera antes de solicitar otro correo.':'No se confirmó la solicitud. Revisa tu correo, incluidos los no deseados.');}}finally{lock.current=false;if(alive.current)setBusy(false);}};
+ return <><InfoHint>Si no encuentras el mensaje en tu bandeja de entrada, revisa Spam o Correo no deseado.</InfoHint>{sent?<Text accessibilityLiveRegion="polite">Solicitud recibida. Revisa tu correo; esto no confirma su entrega.</Text>:null}{remaining>0?<Text variant="bodySmall">Podrás volver a solicitar el correo en {remaining} segundos.</Text>:null}<ActionButton icon="email-outline" accessibilityLabel="Solicitar otro correo de confirmación" disabled={busy||remaining>0} loading={busy} onPress={()=>void resend()}>Reenviar confirmación</ActionButton><DataState error={error}/></>;
+}

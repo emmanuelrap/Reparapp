@@ -1,0 +1,9 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const {rememberReceptionCopy,readReceptionCopy,forgetReceptionCopy}=require('../domain/reception-volatile-copy.ts');
+test('an older confirmed write cannot clear the newer reception backup',async()=>{
+ const tree=ts.createSourceFile('ReceiveScreen.tsx',fs.readFileSync(path.join(__dirname,'ReceiveScreen.tsx'),'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let node;function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='persist')node=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(node);const js=ts.transpileModule(`return (${node.getText(tree)});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ const drafts={},session={actor_id:'actor',business_id:'business'},old={fields:{name:'Anterior'}},newer={fields:{name:'Nuevo'}},current={current:old},callbacks=[];let statuses=0;
+ const deps={drafts,session,latest:current,mounted:{current:true},editorDrafts:{write:()=>new Promise(r=>callbacks.push(r))},forgetReceptionCopy,setDraftStatus(){statuses++},setError(){},DomainError:class extends Error{},conflicted:{current:false},setConflictCopy(){},setLoadError(){},errorMessage:()=>'',draftSavedCopy:()=>'',Platform:{OS:'web'}};
+ const persist=new Function(...Object.keys(deps),js)(...Object.values(deps));rememberReceptionCopy(drafts,session,old);const first=persist(old);current.current=newer;rememberReceptionCopy(drafts,session,newer);callbacks.shift()();await first;assert.deepEqual(readReceptionCopy(drafts,session),newer.fields);assert.equal(statuses,0);
+ const second=persist(newer);callbacks.shift()();await second;assert.equal(readReceptionCopy(drafts,session),null);assert.equal(statuses,1);
+});

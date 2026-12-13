@@ -1,0 +1,2 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');const {mediaCategories,mediaMessage,MediaError}=require('../domain/job-media.ts');
+test('media copy is usable beyond automotive businesses without changing the category key',()=>{assert.equal(mediaCategories.vehicle,'Identificación de lo recibido');assert.match(mediaMessage(new MediaError('ACCESS')),/negocio/);assert.doesNotMatch(mediaMessage(new MediaError('ACCESS')),/taller/)});

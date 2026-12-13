@@ -1,0 +1,2 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{readFileSync}=require('node:fs'),{join}=require('node:path');
+test('empty home asks for a first work without assuming the type of item',()=>{const s=readFileSync(join(__dirname,'WorkshopApp.tsx'),'utf8');assert.ok(s.includes('Aún no hay trabajos registrados. Registra el primero para comenzar.'));assert.ok(!s.includes('Aún no hay trabajos registrados. Recibe un equipo o vehículo para comenzar.'))});

@@ -1,0 +1,10 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const tree=ts.createSourceFile('RecordEditor.tsx',fs.readFileSync(path.join(__dirname,'RecordEditor.tsx'),'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let effect;
+function visit(n){if(ts.isCallExpression(n)&&n.expression.getText(tree)==='useEffect'&&n.arguments[0]?.getText(tree).includes('editorDrafts.initialize(scope)'))effect=n.arguments[0];ts.forEachChild(n,visit)}visit(tree);assert.ok(effect);
+const code=ts.transpileModule(`return (${effect.getText(tree)});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+for(const mode of ['different','same','error','other-scope','confirmed-empty'])test(`record reinitialization preserves unconfirmed copy: ${mode}`,async()=>{
+ const unconfirmed={version:1,expectedVersion:1,fields:{name:'Edición posterior'},pending:null},stored=mode==='same'?unconfirmed:mode==='confirmed-empty'?null:{...unconfirmed,fields:{name:'Anterior'}};let copy=null,closed=0,guard=true,dialog=false;
+ const deps={unconfirmedEdit:true,latestScope:{current:mode==='other-scope'?'different':'scope'},latest:{current:unconfirmed},copyScope:'scope',setConflictCopy:f=>copy=f(copy),setUnconfirmedEdit:v=>guard=v,confirmedAwaitingRecovery:{current:mode==='confirmed-empty'},conflictCopyRef:{current:null},editorDrafts:{async initialize(){if(mode==='error')throw Error('local');return stored}},scope:{},entry:{version:1},onClose(){closed++},setConfirmedCopy(){},setExitCopyOpen:v=>dialog=v,setReady(){},setError(){},setRecovered(){},setDraft(){},recordKeys:['name'],recordError:()=> 'error'};
+ const cleanup=new Function(...Object.keys(deps),code)(...Object.values(deps))();await new Promise(r=>setImmediate(r));
+ const expected=['different','error','confirmed-empty'].includes(mode);assert.equal(!!copy,expected);if(expected){assert.equal(copy.fields.name,'Edición posterior');assert.equal(guard,false)}if(mode==='same')assert.equal(guard,false);if(mode==='other-scope')assert.equal(guard,true);if(mode==='confirmed-empty'){assert.equal(closed,0);assert.equal(dialog,true)}cleanup();
+});

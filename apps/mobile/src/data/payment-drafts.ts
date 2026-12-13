@@ -1,0 +1,27 @@
+import { SerialQueue,type KeyValueStorage } from './storage';
+import { ItemError,itemUuid } from '../domain/job-items';
+import { normalizePayment,paymentAmount,paymentMethods,type PaymentRequest } from '../domain/job-payments';
+import type { ItemScope } from './job-item-drafts';
+export type PaymentDraft={schema_version:1;action:'record'|'void';paymentId:string;amount:string;date:string;method:string;note:string;reason:string;pending:PaymentRequest|null};
+export const emptyPayment=(date:string):PaymentDraft=>({schema_version:1,action:'record',paymentId:'',amount:'',date,method:'cash',note:'',reason:'',pending:null});
+// Coordinates instances in this JS runtime only, not independent processes.
+const paymentDraftQueue=new SerialQueue();
+export class PaymentDraftStore{
+ private queue=paymentDraftQueue;constructor(private storage:KeyValueStorage){}
+ private key(s:ItemScope){if(![s.actorId,s.businessId,s.jobId].every(itemUuid))throw new ItemError('STORAGE_ERROR');return `payment-v1:supabase:${s.actorId}:${s.businessId}:${s.jobId}`;}
+ private decode(s:ItemScope,raw:string):PaymentDraft{const d=JSON.parse(raw) as PaymentDraft;
+ if(!d||typeof d!=='object'||Array.isArray(d)||d.schema_version!==1||!['record','void'].includes(d.action)||!['paymentId','amount','date','method','note','reason'].every(k=>typeof(d as unknown as Record<string,unknown>)[k]==='string')||d.method!==''&&!Object.hasOwn(paymentMethods,d.method)||d.action==='void'&&!itemUuid(d.paymentId))throw Error();
+ if(d.pending!==null){d.pending=normalizePayment(d.pending);if(d.pending.business_id!==s.businessId||d.pending.job_id!==s.jobId||d.pending.action!==d.action)throw Error();const expected=normalizePayment({business_id:s.businessId,job_id:s.jobId,operation_key:d.pending.operation_key,...(d.action==='record'?{action:'record',amount_cents:paymentAmount(d.amount),paid_on:d.date,method:d.method||null,note:d.note}:{action:'void',payment_id:d.paymentId,reason:d.reason})});if(JSON.stringify(expected)!==JSON.stringify(d.pending))throw Error();}return d;
+ }
+ private encode(s:ItemScope,d:PaymentDraft){const raw=JSON.stringify(d);if(typeof raw!=='string')throw Error();this.decode(s,raw);return raw;}
+ read(s:ItemScope):Promise<PaymentDraft|null>{return this.queue.run(async()=>{try{const raw=await this.storage.getItem(this.key(s));return raw===null?null:this.decode(s,raw);
+ }catch{throw new ItemError('STORAGE_ERROR');}});}
+ write(s:ItemScope,d:PaymentDraft){let raw:string;try{raw=this.encode(s,d);}catch{return Promise.reject(new ItemError('STORAGE_ERROR'));}return this.queue.run(async()=>{try{const key=this.key(s),oldRaw=await this.storage.getItem(key);if(oldRaw!==null){const old=this.decode(s,oldRaw);if(old.pending&&JSON.stringify(old)!==raw)throw new ItemError('OPERATION_PENDING');}await this.storage.setItem(key,raw);}catch(e){if(e instanceof ItemError&&e.code==='OPERATION_PENDING')throw e;throw new ItemError('STORAGE_ERROR');}});}
+ // Protects only operations sharing this JS runtime, not independent processes.
+ releasePending(s:ItemScope,op:string){return this.queue.run(async()=>{try{const key=this.key(s),raw=await this.storage.getItem(key);if(raw===null)return null;const d=this.decode(s,raw);if(d.pending?.operation_key!==op)return null;const next={...d,pending:null};await this.storage.setItem(key,JSON.stringify(next));return next;}catch{throw new ItemError('STORAGE_ERROR');}});}
+ // Checks the confirmed editing base in this runtime only.
+ writeIfUnchanged(s:ItemScope,expected:PaymentDraft|null,next:PaymentDraft){let raw:string,base:string;try{raw=this.encode(s,next);base=expected===null?'null':this.encode(s,expected);}catch{return Promise.reject(new ItemError('STORAGE_ERROR'));}return this.queue.run(async()=>{try{const key=this.key(s),oldRaw=await this.storage.getItem(key),old=oldRaw===null?null:this.decode(s,oldRaw);if(JSON.stringify(old)===raw)return true;if(JSON.stringify(old)!==base||old?.pending)return false;await this.storage.setItem(key,raw);return true;}catch{throw new ItemError('STORAGE_ERROR');}});}
+ replaceIfUnchanged(s:ItemScope,expected:PaymentDraft,next:PaymentDraft){let raw:string,base:string,nextPending:boolean;try{raw=this.encode(s,next);base=this.encode(s,expected);nextPending=!!this.decode(s,raw).pending;}catch{return Promise.reject(new ItemError('STORAGE_ERROR'));}return this.queue.run(async()=>{try{const key=this.key(s),oldRaw=await this.storage.getItem(key),old=oldRaw===null?null:this.decode(s,oldRaw);if(!old||old.pending||nextPending||JSON.stringify(old)!==base)return false;await this.storage.setItem(key,raw);return true;}catch{throw new ItemError('STORAGE_ERROR');}});}
+ discardIfUnchanged(s:ItemScope,expected:PaymentDraft){let base:string;try{base=this.encode(s,expected);}catch{return Promise.reject(new ItemError('STORAGE_ERROR'));}return this.queue.run(async()=>{try{const key=this.key(s),raw=await this.storage.getItem(key);if(raw===null)return false;const d=this.decode(s,raw);if(d.pending||JSON.stringify(d)!==base)return false;await this.storage.removeItem(key);return true;}catch{throw new ItemError('STORAGE_ERROR');}});}
+ clear(s:ItemScope,op?:string){return this.queue.run(async()=>{try{const key=this.key(s),raw=await this.storage.getItem(key);if(raw===null)return !op;const draft=this.decode(s,raw);if(op?draft.pending?.operation_key!==op:!!draft.pending)return false;await this.storage.removeItem(key);return true;}catch{throw new ItemError('STORAGE_ERROR');}});}
+}

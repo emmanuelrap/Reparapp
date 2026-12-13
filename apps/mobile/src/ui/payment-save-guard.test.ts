@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import test from 'node:test';import ts from 'typescript';
+test('cancelled work blocks new payments while preserving exact pending retry and void action',async()=>{
+ const source=readFileSync(new URL('./PaymentsPanel.tsx',import.meta.url),'utf8'),tree=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let save:ts.ArrowFunction|undefined;
+ function visit(n:ts.Node){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='save'&&n.initializer&&ts.isArrowFunction(n.initializer))save=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(save);
+ const js=ts.transpileModule(`return (${save.getText(tree)});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
+ async function run(action:'record'|'void',pending:object|null,status:'cancelled'|'delivered',loading=false,owner=true,copyActive=false){const calls:unknown[]=[];let error='';const current={current:{action,pending}},saving={current:false};const scope={jobId:'fixture'};const resource={data:{status},loading,error:'',retry:()=>{}};const drafts={write:async(_s:unknown,d:unknown)=>{calls.push(['draft',d])},clear:async(_s:unknown,key:string)=>{calls.push(['clear',key])}};const writer={write:async(_s:unknown,request:unknown)=>{calls.push(['writer',request])}};
+  const fn=new Function('copyActive','ready','saving','current','resource','setDialog','setError','setBusy','setFeedback','requestFor','setDraft','editorDrafts','scope','writer','mounted','setNotice','onSaved','paymentFieldFeedback','paymentErrorMessage','ItemError','owner','setUnconfirmedDraft',js)(copyActive,true,saving,current,resource,()=>{},(v:string)=>{error=v},()=>{},()=>{},()=>({action,operation_key:'new'}),()=>{},drafts,scope,writer,{current:true},()=>{},()=>{},()=>null,()=> 'error',Error,owner,()=>{});await fn();return {calls,error};}
+ const guarded=await run('record',{action:'record',operation_key:'retained'},'delivered',false,true,true);assert.deepEqual(guarded.calls,[]);
+ const blocked=await run('record',null,'cancelled');assert.deepEqual(blocked.calls,[]);assert.match(blocked.error,/No se puede registrar/);
+ const intent={action:'record',operation_key:'original'};const replay=await run('record',intent,'cancelled');assert.deepEqual(replay.calls.map(x=>(x as unknown[])[0]),['draft','writer','clear']);assert.equal((replay.calls[1] as unknown[])[1],intent);assert.deepEqual(replay.calls[2],['clear','original']);
+ const noOwner=await run('void',null,'cancelled',false,false);assert.deepEqual(noOwner.calls,[]);const pendingVoid={action:'void',operation_key:'void-original'};const replayVoid=await run('void',pendingVoid,'cancelled',false,false);assert.equal((replayVoid.calls[1] as unknown[])[1],pendingVoid);
+ const correction=await run('void',null,'cancelled');assert.equal((correction.calls[1] as unknown[])[0],'writer');
+ const delivered=await run('record',null,'delivered');assert.equal((delivered.calls[1] as unknown[])[0],'writer');
+ const stale=await run('record',null,'delivered',true);assert.deepEqual(stale.calls,[]);
+});

@@ -1,0 +1,7 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+for(const file of ['FollowupPanel.tsx','PaymentsPanel.tsx'])test(`${file}: a later local rejection preserves an earlier conflict copy`,async()=>{
+ const source=fs.readFileSync(path.join(__dirname,file),'utf8'),tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let commit;function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(tree)==='commit')commit=n.initializer;ts.forEachChild(n,visit)}visit(tree);assert.ok(commit);
+ const js=ts.transpileModule(`return (${commit.getText(tree)});`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;let copy={scope:'scope',draft:{value:'primera'}};const current={current:null};
+ const deps={copyActive:false,setUnconfirmedDraft(){},saving:{current:false},current,mounted:{current:true},scope:{},copyScope:'scope',setDraft(){},setNotice(){},setError(){},setFeedback(){},setDialog(){},setReady(){},setRestoreError(){},setConflictCopy(v){copy=typeof v==='function'?v(copy):v},editorDrafts:{async write(){throw {code:'OPERATION_PENDING'}}},Platform:{OS:'web'},draftSavedCopy:()=>'',ItemError:class extends Error{},paymentErrorMessage:()=>''};
+ new Function(...Object.keys(deps),js)(...Object.values(deps))({value:'tardía'});await new Promise(r=>setImmediate(r));assert.equal(copy.draft.value,'primera');
+});

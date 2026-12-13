@@ -1,0 +1,16 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {readFileSync}=require('node:fs');const {join}=require('node:path');const {MediaError,mediaMessage}=require('../domain/job-media.ts');
+test('local file integrity is distinct from a remote reservation conflict',()=>{const local=mediaMessage(new MediaError('INTEGRITY')),remote=mediaMessage(new MediaError('CONFLICT'));assert.match(local,/archivo local/);assert.doesNotMatch(local,/adjunto reservado/);assert.match(remote,/adjunto reservado/);for(const f of ['media-runtime.web.ts','media-runtime.native.ts']){const s=readFileSync(join(__dirname,f),'utf8');assert.match(s,/hash\(bytes\)[\s\S]{0,50}file\.sha256[\s\S]{0,45}MediaError\('INTEGRITY'\)/)}});
+
+test("integrity failure does not invite another upload",()=>{const s=readFileSync(join(__dirname,"../ui/JobMediaPanel.tsx"),"utf8");assert.match(s,/integrityBlocked=error===mediaMessage\(new MediaError\('INTEGRITY'\)\)/);assert.match(s,/disabled=\{copyActive\|\|!!busy\|\|integrityBlocked\}/);assert.match(s,/integrityBlocked\?null:<Text variant="bodySmall">Reintenta la misma carga/)});
+
+test("a size mismatch and a missing native file are distinguished",()=>{const web=readFileSync(join(__dirname,"media-runtime.web.ts"),"utf8"),native=readFileSync(join(__dirname,"media-runtime.native.ts"),"utf8");assert.match(web,/data\.size!==file\.bytes\) throw new MediaError\('INTEGRITY'\)/);assert.match(native,/!local\.exists\) throw new MediaError\('MISSING'\)/);assert.match(native,/local\.size !== file\.bytes\) throw new MediaError\('INTEGRITY'\)/)});
+
+test("missing file gives specific guidance",()=>{const message=mediaMessage(new MediaError("MISSING"));assert.match(message,/archivo local ya no está disponible/);assert.match(message,/Conserva la captura/)});
+
+test("missing original blocks preparation without removing the draft",()=>{const s=readFileSync(join(__dirname,"../ui/JobMediaPanel.tsx"),"utf8");assert.match(s,/disabled=\{copyActive\|\|!!busy\|\|integrityBlocked\} onPress=\{\(\)=>void retryPrepare\(\)\}/);assert.match(s,/integrityBlocked\?'Preparación no disponible':'Preparar archivo'/);assert.match(s,/Descartar captura/)});
+
+test("replacing prepared video clears only local file errors",()=>{const s=readFileSync(join(__dirname,"../ui/JobMediaPanel.tsx"),"utf8");assert.match(s,/d\.prepared&&patch\.prepared===null\)setError\(previous=>previous===mediaMessage\(new MediaError\('MISSING'\)\)\|\|previous===mediaMessage\(new MediaError\('INTEGRITY'\)\)\?'':previous\)/);assert.match(s,/onPress=\{\(\)=>edit\(\{quality,prepared:null\}\)\}/)});
+
+test("native preparation checks that the original still exists",()=>{const s=readFileSync(join(__dirname,"media-runtime.native.ts"),"utf8");assert.match(s,/const original = owned\(s, id, source\.uri\);[\s\S]{0,140}if \(!original\.exists\) throw new MediaError\('MISSING'\)/)});
+
+test("confirmed media save requires reread if local cleanup fails",()=>{const s=readFileSync(join(__dirname,"../ui/JobMediaPanel.tsx"),"utf8");assert.match(s,/await service\.save\(scope,request,bytes\);\s*let cleared=false;try\{cleared=await editorDrafts\.clear\(scope,frozen\);\}catch\{/);assert.match(s,/if\(!cleared\)[\s\S]{0,120}El adjunto se guardó/)});
