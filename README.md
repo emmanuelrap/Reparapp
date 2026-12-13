@@ -5,6 +5,14 @@ Aplicación para negocios de servicios, con especialización inicial en talleres
 **Plataforma:** React Native + Expo + TypeScript + React Native Paper.  
 **Datos y acceso:** Supabase. **Uso:** Android y administración desde navegador.
 
+## App publicada
+
+Versión web: <https://reparapp-772.netlify.app>
+
+- Cada `push` a `main` ejecuta las pruebas y publica en Netlify ([workflow](.github/workflows/ci.yml)).
+- El build web usa las variables públicas configuradas en Netlify (nunca credenciales privadas).
+- Las rutas internas caen a `index.html` mediante `apps/mobile/public/_redirects`.
+
 ## Documentación
 
 | Necesidad | Documento |
