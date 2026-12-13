@@ -1,4 +1,3 @@
 [build]
-  base = "apps/mobile"
   command = "npx expo export --platform web --clear"
   publish = "dist"
