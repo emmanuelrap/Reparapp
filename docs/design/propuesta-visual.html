@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reparapp · Propuesta visual</title>
+<style>
+  :root{
+    --ink:#0F231F;
+    --ink-2:#3C5750;
+    --muted:#6B817B;
+    --line:#DDE6E2;
+    --canvas:#F3F6F4;
+    --surface:#FFFFFF;
+    --primary:#0B5D52;
+    --primary-2:#0E7A6A;
+    --primary-soft:#E2F0EB;
+    --accent:#E39A2D;
+    --accent-soft:#FBF0DC;
+    --ok:#1F8A5B;
+    --warn:#C97716;
+    --danger:#B3261E;
+    --info:#2F6FED;
+    --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:26px;
+    --sh-1:0 1px 2px rgba(15,35,31,.06);
+    --sh-2:0 10px 28px -16px rgba(15,35,31,.45);
+    --t-press:120ms; --t-hover:180ms; --t-enter:260ms;
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 500px at 12% -10%, #E7F1EC 0%, transparent 60%),
+      radial-gradient(900px 420px at 90% 0%, #F7EDDD 0%, transparent 55%),
+      var(--canvas);
+    -webkit-font-smoothing:antialiased;
+    padding:40px 24px 80px;
+  }
+  .wrap{max-width:1360px;margin:0 auto}
+  header.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:36px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary-2);font-weight:700}
+  h1{font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.03em;margin:8px 0 10px;font-weight:750}
+  .lede{max-width:62ch;color:var(--ink-2);font-size:16px;line-height:1.55;margin:0}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink-2);box-shadow:var(--sh-1)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+
+  section.block{margin:44px 0}
+  .block h2{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:700}
+  .grid{display:grid;gap:18px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:var(--sh-1)}
+  .panel h3{margin:0 0 14px;font-size:16px;letter-spacing:-.01em}
+
+  /* paleta */
+  .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+  .sw{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+  .sw i{display:block;height:64px}
+  .sw b{display:block;font-size:12px;padding:8px 10px 2px;font-weight:650}
+  .sw span{display:block;font-size:11px;color:var(--muted);padding:0 10px 10px;font-variant-numeric:tabular-nums}
+
+  /* tipografía */
+  .type-row{display:flex;align-items:baseline;gap:16px;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .type-row:last-child{border-bottom:0}
+  .type-row small{width:96px;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .t1{font-size:34px;font-weight:750;letter-spacing:-.03em}
+  .t2{font-size:24px;font-weight:700;letter-spacing:-.02em}
+  .t3{font-size:18px;font-weight:650}
+  .t4{font-size:15px;font-weight:600}
+  .t5{font-size:13px;color:var(--ink-2)}
+  .t6{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+  /* tokens */
+  .tokens{display:grid;gap:10px}
+  .token{display:flex;justify-content:space-between;gap:16px;font-size:13px;color:var(--ink-2);padding:8px 0;border-bottom:1px dashed var(--line)}
+  .token:last-child{border-bottom:0}
+  .token code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--primary)}
+
+  /* teléfonos */
+  .phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:26px;align-items:start}
+  .phone{
+    background:#0D1F1B;border-radius:34px;padding:10px;box-shadow:0 24px 60px -28px rgba(9,30,26,.55),0 2px 0 rgba(255,255,255,.06) inset;
+  }
+  .screen{background:#F7FAF8;border-radius:26px;overflow:hidden;height:640px;display:flex;flex-direction:column;position:relative}
+  .statusbar{display:flex;justify-content:space-between;padding:10px 18px 0;font-size:11px;color:var(--muted);font-weight:600}
+  .appbar{display:flex;align-items:center;gap:12px;padding:12px 16px 14px}
+  .appbar .back{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--primary);font-size:16px}
+  .appbar h4{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em}
+  .appbar p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+  .avatar{margin-left:auto;width:36px;height:36px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;font-weight:700;font-size:13px}
+
+  .content{padding:4px 16px 96px;overflow:auto;flex:1;scrollbar-width:none}
+  .content::-webkit-scrollbar{display:none}
+
+  .hero-card{
+    background:linear-gradient(135deg,#0B5D52 0%,#0E7A6A 62%,#128B78 100%);
+    color:#EAF6F1;border-radius:var(--r-xl);padding:20px;position:relative;overflow:hidden;
+    box-shadow:var(--sh-2);
+  }
+  .hero-card::after{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.09)}
+  .hero-card::before{content:"";position:absolute;right:20px;bottom:-70px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.06)}
+  .hero-card h3{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+  .hero-card p{margin:0;font-size:13px;opacity:.82;max-width:26ch;line-height:1.45}
+  .hero-actions{display:flex;gap:10px;margin-top:16px}
+  .btn{appearance:none;border:0;cursor:pointer;font:inherit;font-weight:650;font-size:13px;border-radius:999px;padding:11px 16px;display:inline-flex;align-items:center;gap:8px;transition:transform var(--t-press) var(--ease),box-shadow var(--t-hover) var(--ease),background var(--t-hover) var(--ease)}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:#fff;color:var(--primary)}
+  .btn-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28)}
+  .btn-solid{background:var(--primary);color:#fff;box-shadow:0 8px 20px -12px rgba(11,93,82,.9)}
+  .btn-solid:hover{background:var(--primary-2)}
+  .btn-outline{background:var(--surface);color:var(--primary);border:1px solid var(--line)}
+  .btn-outline:hover{border-color:#BDD4CC;background:#FBFDFC}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 6px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 8px;text-align:center;box-shadow:var(--sh-1);transition:transform var(--t-hover) var(--ease),box-shadow var(--t-hover) var(--ease)}
+  .stat:hover{transform:translateY(-2px);box-shadow:var(--sh-2)}
+  .stat b{display:block;font-size:19px;letter-spacing:-.02em}
+  .stat span{font-size:10px;color:var(--muted)}
+
+  .section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+  .section-title h5{margin:0;font-size:13px;font-weight:700;color:var(--ink-2)}
+  .link{font-size:12px;color:var(--primary-2);font-weight:650;text-decoration:none}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;box-shadow:var(--sh-1);transition:transform var(--t-hover) var(--ease),box-shadow var(--t-hover) var(--ease),border-color var(--t-hover) var(--ease);cursor:pointer}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--sh-2);border-color:#CFE2DB}
+  .card + .card{margin-top:10px}
+  .card .row1{display:flex;align-items:center;gap:10px;justify-content:space-between}
+  .who{font-size:14px;font-weight:700;letter-spacing:-.01em;margin:0}
+  .what{font-size:12px;color:var(--muted);margin:2px 0 0}
+  .asset{font-size:12px;color:var(--ink-2);margin:8px 0 0}
+  .meta{display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--muted)}
+  .meta b{color:var(--ink-2);font-weight:650}
+
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .chip i{width:6px;height:6px;border-radius:50%}
+  .chip.received{background:#EFF2F1;color:#4C625C}
+  .chip.received i{background:#6D8781}
+  .chip.working{background:#E8F0FE;color:#1E5BC6}
+  .chip.working i{background:var(--info);animation:pulse 1.8s infinite}
+  .chip.stopped{background:var(--accent-soft);color:#8A5A0F}
+  .chip.stopped i{background:var(--accent)}
+  .chip.done{background:#E3F4EC;color:#166E48}
+  .chip.done i{background:var(--ok)}
+
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,111,237,.35)}50%{box-shadow:0 0 0 5px rgba(47,111,237,0)}}
+
+  .filterbar{display:flex;gap:8px;overflow:auto;padding:2px 0 6px;scrollbar-width:none}
+  .filterbar::-webkit-scrollbar{display:none}
+  .fchip{border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:12px;font-weight:600;padding:8px 13px;border-radius:999px;white-space:nowrap;transition:all var(--t-hover) var(--ease);cursor:pointer}
+  .fchip:hover{border-color:#BDD4CC}
+  .fchip.on{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 8px 18px -12px rgba(11,93,82,.9)}
+
+  .search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:11px 14px;font-size:13px;color:var(--muted);box-shadow:var(--sh-1)}
+  .search span{color:var(--ink-2)}
+
+  .dnone{display:none}
+  .detail-head{background:linear-gradient(160deg,#0E6A5D,#0B5D52);border-radius:var(--r-xl);padding:18px;color:#EAF6F1;box-shadow:var(--sh-2)}
+  .detail-head .kg{font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+  .detail-head h3{margin:6px 0 4px;font-size:19px;letter-spacing:-.02em;line-height:1.2}
+  .detail-head p{margin:0;font-size:12px;opacity:.8}
+  .detail-head .badge{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700}
+
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .kv .box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;box-shadow:var(--sh-1)}
+  .kv .box small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  .kv .box b{display:block;font-size:15px;margin-top:4px;letter-spacing:-.01em}
+  .kv .box span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+
+  .money{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin-top:10px;box-shadow:var(--sh-1)}
+  .money .line{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2);padding:4px 0}
+  .money .line.total{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px;font-size:14px;font-weight:750;color:var(--ink)}
+
+  .tabs{display:flex;gap:6px;margin-top:14px;background:#EAF1EE;padding:4px;border-radius:var(--r-md)}
+  .tabs span{flex:1;text-align:center;font-size:11px;font-weight:650;color:var(--ink-2);padding:8px 4px;border-radius:10px;transition:all var(--t-hover) var(--ease);cursor:pointer}
+  .tabs span.on{background:var(--surface);box-shadow:var(--sh-1);color:var(--primary)}
+
+  .nav{position:absolute;left:14px;right:14px;bottom:14px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:22px;display:flex;justify-content:space-around;align-items:center;padding:10px 6px;box-shadow:0 14px 30px -20px rgba(15,35,31,.6)}
+  .nav .item{display:grid;place-items:center;gap:4px;font-size:10px;color:var(--muted);font-weight:600;width:64px;transition:color var(--t-hover) var(--ease)}
+  .nav .item.on{color:var(--primary)}
+  .nav .item i{font-style:normal;font-size:16px;line-height:1}
+  .nav .fab{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,var(--primary-2),var(--primary));color:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 12px 24px -12px rgba(11,93,82,.95);transition:transform var(--t-press) var(--ease)}
+  .nav .fab:active{transform:scale(.94)}
+
+  /* demo de movimiento */
+  .motion-demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .demo{border:1px dashed var(--line);border-radius:var(--r-md);padding:14px;background:#FCFEFD}
+  .demo p{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+  .demo .btn{margin-top:10px}
+
+  .fade{animation:fade var(--t-enter) var(--ease) both}
+  .fade.d1{animation-delay:40ms}
+  .fade.d2{animation-delay:80ms}
+  .fade.d3{animation-delay:120ms}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  footer{margin-top:56px;font-size:12px;color:var(--muted)}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="eyebrow">Propuesta de diseño · v0.2</div>
+      <h1>Reparapp, más claro y más rápido de usar</h1>
+      <p class="lede">Misma estructura y mismos datos, con jerarquía visual, estados legibles de un vistazo y movimiento discreto. Nada de reinventar flujos: el objetivo es que el taller vea en 2 segundos qué atender y pueda actuar sin pensar.</p>
+    </div>
+    <div class="pill"><span class="dot"></span> Borrador para revisar · no aplicado</div>
+  </header>
+
+  <section class="block">
+    <h2>Sistema visual</h2>
+    <div class="grid cols-2">
+      <div class="panel">
+        <h3>Color</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#0B5D52"></i><b>Marca</b><span>#0B5D52</span></div>
+          <div class="sw"><i style="background:#0E7A6A"></i><b>Marca claro</b><span>#0E7A6A</span></div>
+          <div class="sw"><i style="background:#E39A2D"></i><b>Acento</b><span>#E39A2D</span></div>
+          <div class="sw"><i style="background:#F3F6F4"></i><b>Fondo</b><span>#F3F6F4</span></div>
+          <div class="sw"><i style="background:#0F231F"></i><b>Texto</b><span>#0F231F</span></div>
+          <div class="sw"><i style="background:#1F8A5B"></i><b>Éxito</b><span>#1F8A5B</span></div>
+          <div class="sw"><i style="background:#2F6FED"></i><b>En proceso</b><span>#2F6FED</span></div>
+          <div class="sw"><i style="background:#B3261E"></i><b>Alerta</b><span>#B3261E</span></div>
+        </div>
+        <p class="t5" style="margin:14px 0 0">Se conserva el verde del taller como color principal. El azul queda reservado para “en proceso” y el ámbar para lo que requiere atención: así el color significa algo y no solo decora.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Tipografía y forma</h3>
+        <div class="type-row"><small>Título</small><span class="t1">Trabajos</span></div>
+        <div class="type-row"><small>Sección</small><span class="t2">Estado y entrega</span></div>
+        <div class="type-row"><small>Tarjeta</small><span class="t3">Kevin Jouse</span></div>
+        <div class="type-row"><small>Cuerpo</small><span class="t4">Cambio de aceite y revisión</span></div>
+        <div class="type-row"><small>Secundario</small><span class="t5">Recibido 13/10 · sin fecha estimada</span></div>
+        <div class="type-row"><small>Etiqueta</small><span class="t6">Saldo</span></div>
+        <div class="tokens" style="margin-top:14px">
+          <div class="token"><span>Radios</span><code>10 / 14 / 20 / 26 px</code></div>
+          <div class="token"><span>Área táctil mínima</span><code>48 px</code></div>
+          <div class="token"><span>Márgenes laterales</span><code>16 px</code></div>
+          <div class="token"><span>Escala de espacio</span><code>4 · 8 · 12 · 16 · 24</code></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Pantallas</h2>
+    <div class="phones">
+
+      <!-- INICIO -->
+      <div class="phone fade">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>▰▰▰</span></div>
+          <div class="appbar">
+            <div>
+              <h4>Taller Emmanuel</h4>
+              <p>Emmauel Zambrano · Propietario</p>
+            </div>
+            <div class="avatar">EZ</div>
+          </div>
+          <div class="content">
+            <div class="hero-card">
+              <h3>Todo empieza con un trabajo</h3>
+              <p>Registra el equipo, anota el motivo y conserva el historial completo.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary">＋ Nuevo trabajo</button>
+                <button class="btn btn-ghost">Ver todos</button>
+              </div>
+            </div>
+
+            <div class="stats">
+              <div class="stat"><b>16</b><span>Recibido</span></div>
+              <div class="stat"><b>3</b><span>Proceso</span></div>
+              <div class="stat"><b>1</b><span>Detenido</span></div>
+              <div class="stat"><b>8</b><span>Terminado</span></div>
+            </div>
+
+            <div class="section-title"><h5>Por atender</h5><a class="link" href="#">Ver todo</a></div>
+            <div class="card fade d1">
+              <div class="row1">
+                <div>
+                  <p class="who">Kevin Jouse</p>
+                  <p class="what">Cambio de aceite</p>
+                </div>
+                <span class="chip working"><i></i>En proceso</span>
+              </div>
+              <p class="asset">Toyota Corolla · ABC-123</p>
+              <div class="meta"><span>Recibido <b>hoy</b></span><span>Entrega <b>vie 15</b></span></div>
+            </div>
+
+            <div class="card fade d2">
+              <div class="row1">
+                <div>
+                  <p class="who">Carlos Oliveros</p>
+                  <p class="what">Se está calentando</p>
+                </div>
+                <span class="chip stopped"><i></i>Detenido</span>
+              </div>
+              <p class="asset">Honda Civic · XYZ-908</p>
+              <div class="meta"><span>Recibido <b>ayer</b></span><span>Sin fecha</span></div>
+            </div>
+
+            <div class="section-title"><h5>Avisos</h5></div>
+            <div class="card fade d3" style="display:flex;align-items:center;gap:12px">
+              <span style="font-size:18px">🔔</span>
+              <div>
+                <p class="who" style="font-size:13px">2 recordatorios para hoy</p>
+                <p class="what">Llamar a Kevin · entregar Corolla</p>
+              </div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="item on"><i>⌂</i>Inicio</div>
+            <div class="fab">＋</div>
+            <div class="item"><i>☰</i>Trabajos</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTA -->
+      <div class="phone fade d1">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>▰▰▰</span></div>
+          <div class="appbar">
+            <div class="back">←</div>
+            <div>
+              <h4>Trabajos</h4>
+              <p>Todos los estados · 28</p>
+            </div>
+            <div class="avatar">🔎</div>
+          </div>
+          <div class="content">
+            <div class="search">🔎 <span>Buscar por cliente, equipo o motivo</span></div>
+            <div class="filterbar">
+              <div class="fchip on">Todos</div>
+              <div class="fchip">Recibido</div>
+              <div class="fchip">En proceso</div>
+              <div class="fchip">Detenido</div>
+              <div class="fchip">Terminado</div>
+            </div>
+
+            <div class="card fade">
+              <div class="row1">
+                <div>
+                  <p class="who">Kevin Jouse</p>
+                  <p class="what">Cambio de aceite · Toyota Corolla</p>
+                </div>
+                <span class="chip working"><i></i>Proceso</span>
+              </div>
+              <div class="meta"><span>#52bf06</span><span>Entrega <b>vie 15</b></span><span>Saldo <b>$0</b></span></div>
+            </div>
+
+            <div class="card fade d1">
+              <div class="row1">
+                <div>
+                  <p class="who">Carlos Oliveros</p>
+                  <p class="what">Se está calentando · Honda Civic</p>
+                </div>
+                <span class="chip stopped"><i></i>Detenido</span>
+              </div>
+              <div class="meta"><span>#3df8a9</span><span>Entrega <b>sin fecha</b></span></div>
+            </div>
+
+            <div class="card fade d2">
+              <div class="row1">
+                <div>
+                  <p class="who">María Pérez</p>
+                  <p class="what">Revisión de frenos · Nissan Sentra</p>
+                </div>
+                <span class="chip received"><i></i>Recibido</span>
+              </div>
+              <div class="meta"><span>#8ac21d</span><span>Recibido <b>hace 2 h</b></span></div>
+            </div>
+
+            <div class="card fade d3" style="opacity:.72">
+              <div class="row1">
+                <div>
+                  <p class="who">Luis Ramírez</p>
+                  <p class="what">Alineación · Mazda 3</p>
+                </div>
+                <span class="chip done"><i></i>Terminado</span>
+              </div>
+              <div class="meta"><span>#1f0c4b</span><span>Listo para entregar</span></div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="item"><i>⌂</i>Inicio</div>
+            <div class="fab">＋</div>
+            <div class="item on"><i>☰</i>Trabajos</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DETALLE -->
+      <div class="phone fade d2">
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>▰▰▰</span></div>
+          <div class="appbar">
+            <div class="back">←</div>
+            <div>
+              <h4>Detalle del trabajo</h4>
+              <p>#52bf06</p>
+            </div>
+          </div>
+          <div class="content">
+            <div class="detail-head">
+              <div class="kg">Orden de trabajo</div>
+              <h3>Cambio de aceite y revisión</h3>
+              <p>Kevin Jouse · Toyota Corolla · ABC-123</p>
+              <span class="badge">● En proceso</span>
+            </div>
+
+            <div class="kv">
+              <div class="box"><small>Recibido</small><b>hoy 9:20</b><span>hace 40 min</span></div>
+              <div class="box"><small>Entrega estimada</small><b>vie 15</b><span>3 días</span></div>
+            </div>
+
+            <div class="money">
+              <div class="line"><span>Mano de obra</span><span>$450.00</span></div>
+              <div class="line"><span>Insumos</span><span>$380.00</span></div>
+              <div class="line"><span>Pagado</span><span>− $200.00</span></div>
+              <div class="line total"><span>Saldo</span><span>$630.00</span></div>
+            </div>
+
+            <div class="tabs">
+              <span class="on">Trabajo</span><span>Cobros</span><span>Archivos</span><span>Ficha</span>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+              <div class="row1">
+                <div>
+                  <p class="who" style="font-size:13px">Diagnóstico</p>
+                  <p class="what">Aceite bajo y filtro vencido. Se recomienda cambio.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="nav">
+            <div class="item"><i>⌂</i>Inicio</div>
+            <div class="fab">＋</div>
+            <div class="item on"><i>☰</i>Trabajos</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Movimiento y ergonomía</h2>
+    <div class="grid cols-2">
+      <div class="panel">
+        <h3>Qué se mueve y cuánto</h3>
+        <div class="tokens">
+          <div class="token"><span>Pulsación de botón</span><code>scale 0.97 · 120 ms</code></div>
+          <div class="token"><span>Elevación de tarjeta</span><code>translateY −3 px + sombra · 180 ms</code></div>
+          <div class="token"><span>Entrada de lista</span><code>fade + 8 px · 260 ms, 40 ms por fila</code></div>
+          <div class="token"><span>Punto “en proceso”</span><code>pulso suave · 1.8 s</code></div>
+          <div class="token"><span>Curva</span><code>cubic-bezier(.2,.8,.2,1)</code></div>
+        </div>
+        <p class="t5" style="margin-top:12px">Regla: ninguna animación debe retrasar una acción. Todo respeta “reducir movimiento” del sistema.</p>
+      </div>
+      <div class="panel">
+        <h3>Prueba tú mismo</h3>
+        <div class="motion-demo">
+          <div class="demo">
+            <p class="t6">Botón</p>
+            <button class="btn btn-solid">Registrar pago</button>
+            <p>Mantén pulsado para sentir el hundido.</p>
+          </div>
+          <div class="demo">
+            <p class="t6">Tarjeta</p>
+            <div class="card" style="margin-top:6px">
+              <p class="who" style="font-size:13px">Pasa el cursor</p>
+              <p class="what">Se eleva 3 px</p>
+            </div>
+          </div>
+          <div class="demo">
+            <p class="t6">Estado activo</p>
+            <span class="chip working"><i></i>En proceso</span>
+            <p>El punto late para llamar la atención sin ruido.</p>
+          </div>
+          <div class="demo">
+            <p class="t6">Filtro</p>
+            <div class="filterbar" style="padding:0">
+              <div class="fchip">Todos</div>
+              <div class="fchip on">Recibido</div>
+            </div>
+            <p>Selección con color sólido, no solo borde.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Decisiones que quiero confirmar contigo</h2>
+    <div class="grid cols-3">
+      <div class="panel">
+        <h3>1. Densidad</h3>
+        <p class="t5">Tarjetas un poco más compactas que hoy para ver 4–5 trabajos por pantalla sin desplazar. ¿Te sirve o prefieres más aire?</p>
+      </div>
+      <div class="panel">
+        <h3>2. Navegación</h3>
+        <p class="t5">Barra inferior fija con “Inicio / + / Trabajos”. Mantiene el botón grande de nuevo trabajo siempre a mano.</p>
+      </div>
+      <div class="panel">
+        <h3>3. Color por estado</h3>
+        <p class="t5">Azul = en proceso, ámbar = detenido, verde = listo. Así el estado se lee sin leer. ¿Respetamos el vocabulario que ya usas?</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Maqueta estática de referencia. Abre este archivo en el navegador y pásale el cursor a las tarjetas y botones para ver el movimiento.
+  </footer>
+</div>
+</body>
+</html>

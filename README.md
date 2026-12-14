@@ -35,6 +35,7 @@ Versión web: <https://reparapp-772.netlify.app>
 | Consultar criterios y escenarios | [Escenarios](docs/acceptance-scenarios.md) |
 | Consultar implementación y evidencia | [Plan técnico](docs/implementation-plan.md) |
 | Ejecutar la app en el entorno disponible | [Guía de ejecución](apps/mobile/README.md) |
+| Revisar la propuesta visual y de movimiento | [Propuesta de diseño](docs/design/propuesta-visual.html) |
 
 ## Programación y mantenimiento
 
