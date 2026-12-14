@@ -68,6 +68,7 @@ create temp table _paths on commit drop as
 do $clean$
 declare
   t record;
+  b record;
   n bigint;
   pass int := 0;
   progressed boolean := true;
@@ -114,6 +115,16 @@ begin
 
   -- Los negocios de prueba dejan de ser visibles para la cuenta.
   delete from public.business_members where business_id in (select id from _biz);
+
+  -- Se eliminan los negocios de prueba que ya no tengan datos que los referencien.
+  -- Los que conserven registros de suscripciones/locales se quedan, invisibles.
+  for b in select id from public.businesses where id in (select id from _biz)
+  loop
+    begin
+      delete from public.businesses where id = b.id;
+    exception when others then null;
+    end;
+  end loop;
 
   begin
     delete from storage.objects where name in (select object_path from _paths);
