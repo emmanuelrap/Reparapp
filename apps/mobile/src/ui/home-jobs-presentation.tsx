@@ -22,8 +22,8 @@ export function HomeStatusSummary({ counts, onSelect }: {
       style={[homeJobsVisual.metric, { flexBasis: width < 768 ? '46%' : '22%', backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}>
       <View style={homeJobsVisual.metricContent}>
         <View style={[homeJobsVisual.metricGlyph,{backgroundColor:jobStatusStyle[status].background}]}><Icon source={jobStatusStyle[status].icon} size={20} color={jobStatusStyle[status].foreground} /></View>
-        <View style={homeJobsVisual.metricLabel}><Text variant="labelLarge" style={longTextWrap}>{statusLabels[status]}</Text>
-          <Text variant="headlineSmall">{counts[status]}</Text></View>
+        <View style={homeJobsVisual.metricLabel}><Text variant="headlineSmall">{counts[status]}</Text>
+          <Text variant="labelMedium" style={[longTextWrap, { color: theme.colors.onSurfaceVariant }]}>{statusLabels[status]}</Text></View>
       </View>
     </TouchableRipple>)}
   </View></WorkReveal>;
@@ -51,24 +51,24 @@ export function JobListRecord({ detail, timezone, onOpen, priorityDay, cover, fi
   return <WorkSurface style={homeJobsVisual.record}>
     <View style={homeJobsVisual.recordColumns}>
       <View style={homeJobsVisual.recordMain}>
+    <View style={homeJobsVisual.metadata}><JobStatusBadge status={job.status} />
+      <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>#{shortId(job.id)}</Text></View>
     <TouchableRipple onPress={onOpen} accessibilityRole="button"
       accessibilityLabel={'Abrir trabajo de ' + vehicle.description + ', cliente ' + customer.name}
       accessibilityHint="Ver detalle del trabajo" style={homeJobsVisual.openRecord}>
       <View style={homeJobsVisual.recordHeading}>
-        <View style={homeJobsVisual.identity}><Text variant="titleMedium" style={longTextWrap}>{vehicle.description}</Text>
-          <Text variant="bodyMedium" style={longTextWrap}>{customer.name}</Text></View>
+        <View style={homeJobsVisual.identity}><Text variant="titleLarge" style={longTextWrap}>{vehicle.description}</Text>
+          <Text variant="bodySmall" style={[longTextWrap, { color: theme.colors.onSurfaceVariant }]}>{customer.name}</Text></View>
         <Icon source="chevron-right" size={24} color={theme.colors.primary} />
       </View>
     </TouchableRipple>
-    <View style={homeJobsVisual.metadata}><JobStatusBadge status={job.status} />
-      <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>#{shortId(job.id)}</Text></View>
-    {priorityDay ? priorityLabels(job, priorityDay).map(label => <Text key={label} variant="labelMedium">{label}</Text>) : null}
     <Text variant="bodyMedium" style={longTextWrap}>{job.intake_reason}</Text>
+    {priorityDay ? priorityLabels(job, priorityDay).map(label => <Text key={label} variant="labelMedium" style={{ color: jobStatusStyle.blocked.foreground }}>{label}</Text>) : null}
       </View>
-      <View style={[homeJobsVisual.recordAside,{backgroundColor:theme.colors.elevation.level1}]}>
+      <View style={[homeJobsVisual.recordAside,{backgroundColor:theme.colors.elevation.level2}]}>
         <View style={homeJobsVisual.asideDates}>
-          <Text variant="labelLarge">Entrega estimada</Text>
-          <Text variant="bodyMedium">{job.planned_delivery_date ?? 'Sin fecha estimada'}</Text>
+          <Text variant="labelMedium" style={{ color: theme.colors.onSurfaceVariant }}>Entrega estimada</Text>
+          <Text variant="titleMedium">{job.planned_delivery_date ?? 'Sin fecha estimada'}</Text>
           <Text variant="bodySmall" style={{color:theme.colors.onSurfaceVariant}}>Recibido: {workshopDate(job.created_at,timezone)}</Text>
         </View>
         {financial}
@@ -81,22 +81,23 @@ export function JobListRecord({ detail, timezone, onOpen, priorityDay, cover, fi
 
 export const homeJobsVisual = StyleSheet.create({
   dashboard: { gap: spacing.md },
+  hero: { gap: spacing.md, padding: spacing.md },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   filterHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
   controls: { gap: spacing.sm, padding: spacing.compact },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   metric: { flexGrow: 1, minHeight: layout.touchTarget, borderRadius: shape.surface, borderWidth: 1, overflow: 'hidden' },
-  metricContent: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.compact },
+  metricContent: { flexDirection: 'row', alignItems: 'center', gap: spacing.compact, padding: spacing.compact },
   priorityEmpty: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
-  metricLabel: { flex: 1, minWidth: 0, alignItems: 'flex-start', gap: spacing.xs },
+  metricLabel: { flex: 1, minWidth: 0, alignItems: 'flex-start', gap: 0 },
   shortcut: { borderTopWidth: 1, borderBottomWidth: 1, minHeight: layout.touchTarget },
-  metricGlyph: { width: 32, height: 32, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center' },
-  identity: { flex: 1, minWidth: 0, gap: spacing.xs },
+  metricGlyph: { width: 38, height: 38, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center' },
+  identity: { flex: 1, minWidth: 0, gap: 2 },
   record: { gap: spacing.compact, padding: spacing.md },
   recordColumns: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   recordMain: { flexBasis: 300, flexGrow: 2, flexShrink: 1, minWidth: 0, gap: spacing.sm },
   recordAside: { flexBasis: 228, flexGrow: 1, flexShrink: 1, minWidth: 0, gap: spacing.sm, padding: spacing.compact, borderRadius: shape.control },
-  asideDates: { gap: spacing.xs },
+  asideDates: { gap: 2 },
   openRecord: { minHeight: layout.touchTarget },
   recordHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
   metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },

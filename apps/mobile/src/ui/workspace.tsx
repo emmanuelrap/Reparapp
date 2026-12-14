@@ -61,7 +61,7 @@ export function MoneyOverview({ summary }: { summary: PaymentSummary | null }) {
     ? summary ? summary.item_count===0 ? 'Sin conceptos registrados.' : summary.unpriced_count===1 ? '1 concepto sin precio.' : `${summary.unpriced_count} conceptos sin precio.` : 'Consulta Cobros para ver el saldo.'
     : `${amount < 0 ? 'Saldo a favor' : 'Saldo pendiente'}: ${money(Math.abs(amount))}`;
   return <View style={[visual.money, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}>
-    <Icon source="cash-multiple" size={24} color={theme.colors.primary} />
+    <View style={[visual.moneyGlyph, { backgroundColor: theme.colors.primaryContainer }]}><Icon source="cash-multiple" size={22} color={theme.colors.primary} /></View>
     <View style={visual.moneyText}><Text variant={indeterminate?'titleMedium':'labelLarge'}>{balance?.label ?? 'Resumen de cobros'}</Text>
       <Text variant={indeterminate?'bodySmall':'headlineSmall'}>{balanceDetail}</Text></View>
     {summary ? <View style={visual.moneyTotals}><Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>Registrado: {money(summary.total_registered_cents)}</Text>
@@ -77,6 +77,7 @@ export const visual = StyleSheet.create({
   tileContent: { padding: spacing.md, gap: spacing.sm },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, borderBottomWidth: 1, paddingBottom: spacing.xs },
   money: { flexGrow: 1, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.compact, alignContent: 'center', alignItems: 'center', borderWidth: 1, borderRadius: shape.surface, padding: spacing.md },
+  moneyGlyph: { width: 40, height: 40, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center' },
   moneyText: { flex: 1, flexBasis: '50%', minWidth: 0, gap: spacing.xs },
   moneyTotals: { maxWidth: '100%', gap: spacing.xs },
 });

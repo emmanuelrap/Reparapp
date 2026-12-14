@@ -1,6 +1,6 @@
 import { Accordion } from './Accordion';
 import { JobListRecord, HomeStatusSummary, HomePriorityEmpty, homeJobsVisual } from './home-jobs-presentation';
-import { WorkMasthead, WorkSurface } from './work-surfaces';
+import { WorkMasthead, WorkReveal, WorkSurface } from './work-surfaces';
 import { AttentionReadState } from './AttentionReadState';
 import { DetailIdentity, detailVisual } from './detail-presentation';
 import {DetailCopyGuard,DetailRecoveredCopies} from './DetailCopyGuard';
@@ -10,7 +10,7 @@ import { SelectionButton } from './SelectionButton';
 import { useRouteHeading } from './useRouteHeading';
 import type { PaymentSummary } from '../domain/job-payments';
 import {JobFinancialLabel,useJobFinancialBatch} from './JobFinancialSummary';
-import { layout, navigationHeader, navigationTheme } from '../theme';
+import { layout, motion, navigationHeader, navigationTheme } from '../theme';
 import type {BusinessLocations} from '../data/business-locations';
 import type {LocationRequest} from '../domain/business-locations';
 import {BusinessLocationsScreen} from './BusinessLocationsScreen';
@@ -232,11 +232,13 @@ function RealHomeScreen({ navigation }: NativeStackScreenProps<Routes, 'Home'>) 
       refreshing={resource.loading} onRefresh={refresh}
       ListHeaderComponent={<View style={homeJobsVisual.dashboard}>
         <PhotoQueryState error={covers.error} loading={covers.loading} onRetry={covers.retry} headingId={headingId}/>
-        <WorkshopMenu prominent headingId={headingId} onLocations={()=>navigation.navigate('Locations')} onSubscription={()=>navigation.navigate('Subscription')} onTeam={()=>navigation.navigate('Team')} onSettings={()=>navigation.navigate('Settings')} onCustomers={()=>navigation.navigate('Customers')} onCatalog={() => navigation.navigate('Catalog')} onSupplies={kind=>navigation.navigate('Supplies',{kind})} />
-        <View style={styles.gap}>
-          <ActionButton mode="contained" icon="plus" onPress={() => navigation.navigate('Receive')}>Nuevo trabajo</ActionButton>
-          <ActionButton mode="outlined" onPress={() => navigation.navigate('Jobs', { status: undefined })}>Ver todos los trabajos</ActionButton>
-        </View>
+        <WorkSurface style={[homeJobsVisual.hero,{backgroundColor:theme.colors.primaryContainer,borderColor:theme.colors.primaryContainer}]}>
+          <WorkshopMenu prominent headingId={headingId} onLocations={()=>navigation.navigate('Locations')} onSubscription={()=>navigation.navigate('Subscription')} onTeam={()=>navigation.navigate('Team')} onSettings={()=>navigation.navigate('Settings')} onCustomers={()=>navigation.navigate('Customers')} onCatalog={() => navigation.navigate('Catalog')} onSupplies={kind=>navigation.navigate('Supplies',{kind})} />
+          <View style={styles.gap}>
+            <ActionButton mode="contained" icon="plus" onPress={() => navigation.navigate('Receive')}>Nuevo trabajo</ActionButton>
+            <ActionButton mode="outlined" onPress={() => navigation.navigate('Jobs', { status: undefined })}>Ver todos los trabajos</ActionButton>
+          </View>
+        </WorkSurface>
         <DataState loading={resource.loading && !data} error={resource.error} onRetry={refresh} />
         {data ? <>
           {resource.error ? <Text>Datos de la última consulta. Actualiza para obtener información vigente.</Text> : null}
@@ -244,8 +246,8 @@ function RealHomeScreen({ navigation }: NativeStackScreenProps<Routes, 'Home'>) 
         </> : null}
       </View>}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
-      renderItem={({ item }) => <JobListRecord cover={<VehiclePhoto media={covers.cover(item.vehicle.id)?.media} loading={covers.loading} service={mediaService} actorId={actorId} businessId={workshop.id} label={item.vehicle.description} compact/>} detail={item} timezone={workshop.timezone} priorityDay={data?.day}
-        onOpen={() => navigation.navigate('Detail', { jobId: item.job.id })} />}
+      renderItem={({ item, index }) => <WorkReveal delay={Math.min(index, 6) * motion.staggerMs}><JobListRecord cover={<VehiclePhoto media={covers.cover(item.vehicle.id)?.media} loading={covers.loading} service={mediaService} actorId={actorId} businessId={workshop.id} label={item.vehicle.description} compact/>} detail={item} timezone={workshop.timezone} priorityDay={data?.day}
+        onOpen={() => navigation.navigate('Detail', { jobId: item.job.id })} /></WorkReveal>}
       ListEmptyComponent={!resource.loading && !resource.error && data ? data.total === 0
         ? <DataState empty="Aún no hay trabajos registrados. Registra el primero para comenzar." />
         : data.priority_count === 0 ? <HomePriorityEmpty />
@@ -328,9 +330,9 @@ function RealJobsList({ navigation, route }: NativeStackScreenProps<Routes, 'Job
         <DataState error={finances.error} onRetry={refresh} />
       </View>}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
-      renderItem={({ item }) => <JobListRecord cover={<VehiclePhoto media={covers.cover(item.vehicle.id)?.media} loading={covers.loading} service={mediaService} actorId={actorId} businessId={workshop.id} label={item.vehicle.description} compact/>} detail={item} timezone={workshop.timezone}
+      renderItem={({ item, index }) => <WorkReveal delay={Math.min(index, 6) * motion.staggerMs}><JobListRecord cover={<VehiclePhoto media={covers.cover(item.vehicle.id)?.media} loading={covers.loading} service={mediaService} actorId={actorId} businessId={workshop.id} label={item.vehicle.description} compact/>} detail={item} timezone={workshop.timezone}
         financial={<JobFinancialLabel summary={finances.summary(item.job.id)}/>}
-        onOpen={() => navigation.navigate('Detail', { jobId: item.job.id })} />}
+        onOpen={() => navigation.navigate('Detail', { jobId: item.job.id })} /></WorkReveal>}
       ListEmptyComponent={!resource.loading && !resource.error ? <View style={styles.gap}>
         <DataState empty={term?'No hay trabajos que coincidan con la búsqueda y el estado seleccionado.':route.params?.status?`No hay trabajos en estado ${statusLabels[route.params.status].toLowerCase()} en esta página.`:'Aún no hay trabajos registrados en esta página.'} />
         <View style={styles.row}>
@@ -368,8 +370,8 @@ function RealDetailScreen({ route,navigation }: NativeStackScreenProps<Routes, '
     <DataState loading={resource.loading} error={resource.error} onRetry={resource.retry} />
     <DetailRecoveredCopies visible={!!detail} focusReturnId={detailHeadingId}/>
     {detail ? <>
-      <WorkMasthead label="ORDEN DE TRABAJO"><DetailIdentity equipment={detail.vehicle.description} customer={detail.customer.name} jobId={detail.job.id}
-          status={detail.job.status} receivedAt={detail.job.created_at} timezone={workshop.timezone} headingId={detailHeadingId} /></WorkMasthead>
+      <DetailIdentity equipment={detail.vehicle.description} customer={detail.customer.name} jobId={detail.job.id}
+          status={detail.job.status} receivedAt={detail.job.created_at} timezone={workshop.timezone} headingId={detailHeadingId} />
       <View style={detailVisual.operational}>
         <View style={detailVisual.followupColumn}>
           <FollowupPanel key={'followup:' + actorId + ':' + workshop.id + ':' + detail.job.id} reader={reader} writer={followupWriter} drafts={followupDrafts}
