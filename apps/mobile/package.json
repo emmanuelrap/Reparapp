@@ -46,5 +46,15 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.tests.json --noEmit",
     "test": "tsx --test src/**/*.test.ts src/**/*.test.cjs"
+  },
+  "overrides": {
+    "@expo/cli": "57.0.35",
+    "cross-spawn": "7.1.2",
+    "glob": "14.0.9",
+    "minimatch": "11.0.13",
+    "node-forge": "1.4.4",
+    "terser": "5.51.4",
+    "uuid": "11.1.1",
+    "ws": "8.23.2"
   }
 }
