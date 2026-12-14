@@ -192,6 +192,19 @@ html[data-cover="true"] .frame__size{display:none}
 html[data-cover="true"] .foot-note{display:none}
 html[data-cover="true"] .app__scroll{scrollbar-width:none}
 html[data-cover="true"] .app__scroll::-webkit-scrollbar{display:none}
+
+/* Modo app: solo la aplicación, para la ficha del portafolio (?solo=app). */
+html[data-solo="app"] .wrap{width:100%;max-width:none;padding:10px}
+html[data-solo="app"] .topbar,
+html[data-solo="app"] .stage__head,
+html[data-solo="app"] .inspector,
+html[data-solo="app"] .foot-note,
+html[data-solo="app"] .frame__size{display:none}
+html[data-solo="app"] .lab{grid-template-columns:1fr;gap:0;margin-top:0}
+html[data-solo="app"] .frame{padding:10px}
+html[data-solo="app"] .app{height:calc(100vh - 62px);min-height:0}
+html[data-solo="app"] .app__scroll{scrollbar-width:none}
+html[data-solo="app"] .app__scroll::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -1179,7 +1192,9 @@ function updateFrameSize() {
    Arranque
    ------------------------------------------------------------ */
 loadState();
-if (new URLSearchParams(location.search).has('cover')) document.documentElement.dataset.cover = 'true';
+const pageParams = new URLSearchParams(location.search);
+if (pageParams.has('cover')) document.documentElement.dataset.cover = 'true';
+if (pageParams.get('solo') === 'app') document.documentElement.dataset.solo = 'app';
 applyAll();
 renderApp(true);
 renderFavorites();

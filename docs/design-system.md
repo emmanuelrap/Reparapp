@@ -1,6 +1,6 @@
-# Sistema visual — Petróleo profesional
+# Sistema visual — Taller
 
-Primera versión: **A, solo clara**. Base compartida implementada; no equivale al rediseño terminado de cada pantalla.
+Sistema **A, claro**, con el verde del taller como color principal. Aplicado a las pantallas de Inicio, Trabajos y Detalle; el resto de la app hereda tokens, superficies y estados. No equivale a un rediseño terminado de cada pantalla.
 
 El PDF mantiene su contrato de impresión fijo, independiente del tema de pantalla. Ajusta títulos al ancho y reserva su altura antes del cuerpo en cada página. Conserva palabras completas al envolver; solo divide por carácter una referencia sin espacios que excede el ancho. No reducir fuentes ni truncar datos para hacerlos caber. Conserva acentos admitidos, paginación y rechazo explícito de caracteres no soportados.
 
@@ -18,15 +18,30 @@ La propuesta móvil aprobada usa barra de navegación petróleo con texto blanco
 
 | Rol | Valor | Uso |
 | --- | --- | --- |
-| Principal | `#14565B` | Acción primaria, selección, enlaces |
-| Fondo | `#F4F6F6` | Pantalla |
+| Principal | `#0B5D52` | Acción primaria, selección, enlaces |
+| Principal claro | `#E2F0EB` | Cabeceras operativas y fondos de contexto |
+| Acento | `#8A5A0F` | Avisos, foco y datos que requieren atención |
+| Fondo | `#F3F6F4` | Pantalla |
 | Superficie | `#FFFFFF` | Tarjetas y secciones |
-| Texto / secundario | `#18272B` / `#4D6065` | Lectura y ayuda |
-| Error | `#AF2934` | Error confirmado, acompañado de texto |
-| Separador | `#D4DFE0` | Borde decorativo de tarjetas |
-| Borde de control | `#708388` | Identificación de inputs/acciones delineadas |
+| Texto / secundario | `#0F231F` / `#4F645E` | Lectura y ayuda |
+| Error | `#B3261E` | Error confirmado, acompañado de texto |
+| Separador | `#DDE6E2` | Borde decorativo de tarjetas |
+| Borde de control | `#6B817B` | Identificación de inputs/acciones delineadas |
 
-Espaciado: 4, 8, 12, 16, 24 y 32. Radio de acción: 8; tarjeta: 12. Acción compartida: altura mínima 48. Formularios: máximo 720; espacios de trabajo/listas: máximo 1040; diálogos: máximo 560 y 92% del ancho disponible.
+Estados del trabajo, siempre con texto e icono además del color:
+
+| Estado | Fondo / texto |
+| --- | --- |
+| Nuevo | `#EFF2F1` / `#455A54` |
+| En proceso | `#E8F0FE` / `#1E5BC6` |
+| Detenido | `#FDF1DC` / `#7A4E0C` |
+| Terminado | `#E3F4EC` / `#166E48` |
+| Entregado | `#DDEFEF` / `#14565B` |
+| Cancelado | `#EDF0F1` / `#4D6065` |
+
+Espaciado: 4, 8, 12, 16, 24 y 32. Radio de acción: 8; tarjeta: 12; cabecera: 20. Acción compartida: altura mínima 48. Formularios: máximo 720; espacios de trabajo/listas: máximo 1040; diálogos: máximo 560 y 92% del ancho disponible.
+
+Movimiento: entrada de sección 260 ms con opacidad y 8 px, 40 ms entre filas; pulsación 0.98 durante 120 ms; elevación de tarjeta 2 px durante 180 ms. Ninguna animación retrasa una acción y todo respeta «reducir movimiento».
 
 Texto principal: 16/24; ayuda: 14/20; títulos: 18/24, 22/28 y 26/32. Se conservan fuentes de plataforma y escalado; no se agregan fuentes descargables ni animaciones decorativas. Iconos: MaterialCommunityIcons existente.
 
