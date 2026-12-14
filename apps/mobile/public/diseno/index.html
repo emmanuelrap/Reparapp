@@ -183,11 +183,15 @@ html[data-cover="true"] .inspector{position:static;max-height:none;display:flex;
 html[data-cover="true"] .inspector .panel:nth-child(n+4){display:none}
 html[data-cover="true"] .inspector .panel{padding:10px}
 html[data-cover="true"] .inspector .note{display:none}
-html[data-cover="true"] .app{height:486px;min-height:0}
+html[data-cover="true"] .opt-row{grid-template-columns:1fr}
+html[data-cover="true"] .theme-card__sub{display:none}
+html[data-cover="true"] .app{height:420px;min-height:0}
 html[data-cover="true"] .screen{padding:12px;gap:10px}
 html[data-cover="true"] .summary{grid-template-columns:repeat(2,1fr)}
 html[data-cover="true"] .frame__size{display:none}
 html[data-cover="true"] .foot-note{display:none}
+html[data-cover="true"] .app__scroll{scrollbar-width:none}
+html[data-cover="true"] .app__scroll::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -670,6 +674,11 @@ function loadState() {
   if (!['color','neutral'].includes(state.status)) state.status = 'color';
   if (!['light','dark'].includes(state.mode)) state.mode = 'light';
   if (!['comfortable','compact'].includes(state.density)) state.density = 'comfortable';
+  const pantalla = params.get('pantalla');
+  if (pantalla === 'trabajos') state.screen = 'jobs';
+  if (pantalla === 'detalle') state.screen = 'detail';
+  const trabajo = params.get('trabajo');
+  if (trabajo && JOBS.some(job => job.id === trabajo)) state.jobId = trabajo;
 }
 
 function saveState() {
