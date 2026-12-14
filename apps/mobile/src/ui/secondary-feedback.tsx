@@ -10,7 +10,9 @@ export function StateLabel({ label, icon = 'information-outline', colors }: {
   const foreground = colors?.foreground ?? theme.colors.onSecondaryContainer;
   return <View accessible accessibilityRole="text" accessibilityLabel={label}
     style={[feedback.label, { backgroundColor: colors?.background ?? theme.colors.secondaryContainer }]}>
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Icon source={icon} size={20} color={foreground} /></View>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={feedback.dot}>
+      <Icon source={icon} size={16} color={foreground} />
+    </View>
     <Text variant="labelLarge" style={[feedback.text, { color: foreground }]}>{label}</Text>
   </View>;
 }
@@ -24,8 +26,9 @@ export function InfoHint({ children }: { children: string }) {
 }
 
 const feedback = StyleSheet.create({
-  label: { flexDirection: 'row', alignItems: 'flex-start', alignSelf: 'flex-start', maxWidth: '100%', gap: spacing.sm,
-    borderRadius: shape.control, paddingVertical: spacing.sm, paddingHorizontal: spacing.compact },
+  label: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', maxWidth: '100%', gap: 6,
+    borderRadius: shape.pill, paddingVertical: 6, paddingHorizontal: spacing.compact - 2 },
+  dot: { alignItems: 'center', justifyContent: 'center' },
   hint: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  text: { flexShrink: 1 },
+  text: { flexShrink: 1, lineHeight: 18 },
 });
