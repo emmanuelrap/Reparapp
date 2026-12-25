@@ -50,6 +50,21 @@ export function WorkReveal({ children, active = true, delay = 0, style }: {
   }]}>{children}</Animated.View>;
 }
 
+// Pulsación: escala breve al tocar una tarjeta o métrica. Nunca retrasa la acción
+// y se omite con «reducir movimiento». El hijo recibe los manejadores del toque.
+export function PressScale({ children, style }: {
+  children: (press: { onPressIn: () => void; onPressOut: () => void }) => ReactNode; style?: StyleProp<ViewStyle>;
+}) {
+  const reduced = useReducedMotion();
+  const [scale] = useState(() => new Animated.Value(1));
+  const to = (value: number) => () => {
+    if (reduced) return;
+    Animated.timing(scale, { toValue: value, duration: motion.pressMs, easing: Easing.out(Easing.quad),
+      useNativeDriver: Platform.OS !== 'web', isInteraction: false }).start();
+  };
+  return <Animated.View style={[style, { transform: [{ scale }] }]}>{children({ onPressIn: to(motion.pressScale), onPressOut: to(1) })}</Animated.View>;
+}
+
 const visual = StyleSheet.create({
   masthead: { padding: spacing.lg, paddingTop: spacing.lg + 4, gap: spacing.md, overflow: 'hidden', borderRadius: shape.hero },
   eyebrowBar: { position: 'absolute', top: 0, left: 0, right: 0, height: 4 },

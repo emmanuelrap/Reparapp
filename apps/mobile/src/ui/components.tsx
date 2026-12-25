@@ -62,8 +62,10 @@ export function DataState({ loading = false, error, empty, onRetry }: {
     {error && onRetry ? <ActionButton mode="outlined" onPress={onRetry} loading={loading}>Reintentar</ActionButton> : null}
   </View>;
 }
+// Día, mes corto y hora sin segundos: se lee de un vistazo en el celular.
+const dateParts = { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' } as const;
 export function workshopDate(iso: string, timezone: string) {
-  return new Date(iso).toLocaleString('es-MX', { timeZone: timezone });
+  return new Date(iso).toLocaleString('es-MX', { ...dateParts, timeZone: timezone });
 }
 export function JobCard({ detail, timezone, onOpen, priorityDay,cover,financial }: { detail: JobDetail; timezone: string; onOpen: () => void; priorityDay?: string;cover?:ReactNode;financial?:ReactNode }) {
   const { job, customer, vehicle } = detail;

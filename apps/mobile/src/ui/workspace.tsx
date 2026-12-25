@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Icon, Surface, Text, TouchableRipple, useTheme } from 'react-native-paper';
 import { spacing, shape, layout, jobStatusStyle, depth } from '../theme';
 import type { JobStatus } from '../domain/types';
@@ -44,9 +44,10 @@ export function DetailWorkspace({ children }: { children: Record<DetailSection, 
   const [active, setActive] = useState<DetailSection>('work');
   const theme = useTheme();
   return <View style={visual.stack}>
-    <View style={[visual.tabs, { borderColor: theme.colors.outlineVariant, backgroundColor: theme.colors.surface }]}>{detailSections.map(section => <SelectionButton key={section.key}
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[visual.tabs, { borderColor: theme.colors.outlineVariant, backgroundColor: theme.colors.surface }]}
+      contentContainerStyle={visual.tabRow}>{detailSections.map(section => <SelectionButton key={section.key}
       selected={active === section.key} icon={section.icon} label={section.label}
-      onPress={() => setActive(section.key)} />)}</View>
+      onPress={() => setActive(section.key)} />)}</ScrollView>
     {detailSections.map(section => <View key={section.key} style={[visual.stack, active !== section.key && { display: 'none' }]}
       accessibilityElementsHidden={active !== section.key} importantForAccessibility={active === section.key ? 'auto' : 'no-hide-descendants'}>
       <WorkReveal active={active === section.key} style={visual.stack}>{children[section.key]}</WorkReveal>
@@ -76,7 +77,8 @@ export const visual = StyleSheet.create({
   tileGlyph: { width: 40, height: 40, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center' },
   ripple: { borderRadius: shape.surface, overflow: 'hidden', minHeight: layout.touchTarget },
   tileContent: { padding: spacing.md, gap: spacing.sm },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, borderWidth: 1, borderRadius: shape.surface, padding: spacing.xs },
+  tabs: { flexGrow: 0, borderWidth: 1, borderRadius: shape.surface, padding: spacing.xs },
+  tabRow: { flexDirection: 'row', gap: spacing.xs },
   money: { flexGrow: 1, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.compact, alignContent: 'center', alignItems: 'center', borderWidth: 1, borderRadius: shape.surface, padding: spacing.md, ...Platform.select({ web: { boxShadow: depth.web } as object, default: {} }) },
   moneyGlyph: { width: 40, height: 40, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center' },
   moneyText: { flex: 1, flexBasis: '50%', minWidth: 0, gap: spacing.xs },
