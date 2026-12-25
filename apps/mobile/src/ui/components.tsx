@@ -72,17 +72,20 @@ export function JobCard({ detail, timezone, onOpen, priorityDay,cover,financial 
     <Card.Content style={styles.gap}>
       <View style={[styles.row, { justifyContent: 'space-between' }]}><JobStatusBadge status={job.status} />
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>#{shortId(job.id)}</Text></View>
-      <Text variant="titleMedium">{vehicle.description}</Text>
-      {priorityDay ? priorityLabels(job, priorityDay).map(label => <Text key={label} variant="labelMedium">{label}</Text>) : null}
-      <Text>{customer.name}</Text>
+      <View style={{ gap: spacing.xxs }}><Text variant="titleLarge">{vehicle.description}</Text>
+        <View style={styles.row}><Icon source="account-outline" size={18} color={theme.colors.onSurfaceVariant} />
+          <Text variant="bodyLarge" style={{ color: theme.colors.onSurfaceVariant, flexShrink: 1 }}>{customer.name}</Text></View></View>
+      {priorityDay ? priorityLabels(job, priorityDay).map(label => <Text key={label} variant="labelMedium" style={{ color: jobStatusStyle.blocked.foreground }}>{label}</Text>) : null}
       {cover}
       <Text numberOfLines={2}>{job.intake_reason}</Text>
-      <View style={styles.row}><Icon source="calendar-clock-outline" size={20} color={theme.colors.onSurfaceVariant} />
-        <Text variant="bodySmall">Entrega estimada: {job.planned_delivery_date ?? 'Sin fecha estimada'}</Text></View>
-      <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>Recibido: {workshopDate(job.created_at, timezone)}</Text>
+      <View style={{ gap: spacing.xs, padding: spacing.compact, borderRadius: shape.control, backgroundColor: theme.colors.elevation.level2 }}>
+        <View style={styles.row}><Icon source="calendar-clock-outline" size={20} color={theme.colors.primary} />
+          <Text variant="bodySmall">Entrega estimada: {job.planned_delivery_date ?? 'Sin fecha estimada'}</Text></View>
+        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>Recibido: {workshopDate(job.created_at, timezone)}</Text>
+      </View>
         {financial}
     </Card.Content>
-    <Card.Actions><ActionButton accessibilityLabel={'Abrir trabajo de ' + vehicle.description + ', cliente ' + customer.name}
+    <Card.Actions><ActionButton mode="contained-tonal" icon="arrow-right" accessibilityLabel={'Abrir trabajo de ' + vehicle.description + ', cliente ' + customer.name}
       onPress={onOpen}>Ver detalle</ActionButton></Card.Actions>
   </Card>;
 }

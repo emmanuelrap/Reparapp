@@ -3,7 +3,7 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Card, Text, useTheme } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { DomainError } from '../domain/types';
-import { layout, shape, spacing } from '../theme';
+import { depth, layout, shape, spacing } from '../theme';
 
 export function Page({ children, variant = 'form' }: PropsWithChildren<{ variant?: 'form' | 'workspace' }>) {
   const theme = useTheme();
@@ -49,6 +49,6 @@ export const styles = StyleSheet.create({
   workspace: { maxWidth: layout.workspaceWidth },
   gap: { gap: spacing.compact }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'center' },
   button: { minHeight: layout.touchTarget }, buttonShape: { borderRadius: shape.control },
-  surface: { borderRadius: shape.surface }, input: { marginVertical: spacing.xs },
+  surface: { borderRadius: shape.surface, ...Platform.select({ web: { boxShadow: depth.web } as object, default: {} }) }, input: { marginVertical: spacing.xs },
   separator: { height: spacing.compact },
 });

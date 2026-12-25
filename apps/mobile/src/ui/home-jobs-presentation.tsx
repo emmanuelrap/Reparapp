@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Icon, Text, TouchableRipple, useTheme } from 'react-native-paper';
 import type { JobDetail, JobStatus } from '../domain/types';
 import { activeHomeStatuses, priorityLabels } from '../domain/workshop-home';
-import { jobStatusStyle, layout, spacing, shape } from '../theme';
+import { depth, jobStatusStyle, layout, spacing, shape } from '../theme';
 import { JobStatusBadge, statusLabels, workshopDate } from './components';
 import { WorkReveal, WorkSurface } from './work-surfaces';
 import { longTextWrap } from './text-wrap';
@@ -86,12 +86,12 @@ export const homeJobsVisual = StyleSheet.create({
   filterHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
   controls: { gap: spacing.sm, padding: spacing.compact },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  metric: { flexGrow: 1, minHeight: layout.touchTarget, borderRadius: shape.surface, borderWidth: 1, overflow: 'hidden' },
+  metric: { flexGrow: 1, minHeight: layout.touchTarget, borderRadius: shape.surface, borderWidth: 1, overflow: 'hidden', ...Platform.select({ web: { boxShadow: depth.web } as object, default: {} }) },
   metricContent: { flexDirection: 'row', alignItems: 'center', gap: spacing.compact, padding: spacing.compact },
   priorityEmpty: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
   metricLabel: { flex: 1, minWidth: 0, alignItems: 'flex-start', gap: 0 },
   shortcut: { borderTopWidth: 1, borderBottomWidth: 1, minHeight: layout.touchTarget },
-  metricGlyph: { width: 38, height: 38, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center' },
+  metricGlyph: { width: 40, height: 40, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center' },
   identity: { flex: 1, minWidth: 0, gap: 2 },
   record: { gap: spacing.compact, padding: spacing.md },
   recordColumns: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },

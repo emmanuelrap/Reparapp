@@ -1,6 +1,6 @@
 # Sistema visual — Taller
 
-Sistema **A, claro**, con el verde del taller como color principal. Aplicado a las pantallas de Inicio, Trabajos y Detalle; el resto de la app hereda tokens, superficies y estados. No equivale a un rediseño terminado de cada pantalla.
+Sistema **A, claro**, dirección «Taller moderno» (diciembre 2026): azul de trabajo como color principal, barra de navegación tinta y naranja para lo que requiere atención. Sustituye la paleta petróleo anterior sin cambiar componentes, datos ni flujos. Aplicado a las pantallas de Inicio, Trabajos y Detalle; el resto de la app hereda tokens, superficies y estados. No equivale a un rediseño terminado de cada pantalla.
 
 El PDF mantiene su contrato de impresión fijo, independiente del tema de pantalla. Ajusta títulos al ancho y reserva su altura antes del cuerpo en cada página. Conserva palabras completas al envolver; solo divide por carácter una referencia sin espacios que excede el ancho. No reducir fuentes ni truncar datos para hacerlos caber. Conserva acentos admitidos, paginación y rechazo explícito de caracteres no soportados.
 
@@ -12,34 +12,35 @@ La captura de un archivo muestra primero estado local y vista previa; después c
 - `apps/mobile/src/theme/index.ts`: adapta esos valores a Paper y React Navigation, conservando sus esquemas completos y fuentes de plataforma.
 - Los proveedores de demo, acceso público y negocio usan los mismos adaptadores. El aspecto no depende del modo oscuro del sistema.
 
-La propuesta móvil aprobada usa barra de navegación petróleo con texto blanco en todas las pilas, superficies claras y menta para contexto, títulos de 26/22/18 con peso fuerte, cuerpo de 16/24 y etiquetas de acción de 15/20. La barra comparte `navigationHeader`; no se cambia el color general de tarjetas, diálogos ni del tema de navegación para lograrla. Los objetivos táctiles de 48 se conservan. En Recepción, destacar los pasos sin desplegar campos opcionales; en Detalle, apilar las acciones principales de seguimiento en móvil.
+La barra de navegación usa tinta (`header`) con texto blanco en todas las pilas y barra de estado clara; superficies blancas con sombra suave común (`depth`) sobre fondo gris azulado, azul claro para contexto, títulos de 26/22/18 con peso fuerte, cuerpo de 16/24 y etiquetas de acción de 15/20. La barra comparte `navigationHeader`; no se cambia el color general de tarjetas, diálogos ni del tema de navegación para lograrla. Los objetivos táctiles de 48 se conservan. En Recepción, destacar los pasos sin desplegar campos opcionales; en Detalle, apilar las acciones principales de seguimiento en móvil.
 
 ## Valores y uso
 
 | Rol | Valor | Uso |
 | --- | --- | --- |
-| Principal | `#0B5D52` | Acción primaria, selección, enlaces |
-| Principal claro | `#E2F0EB` | Cabeceras operativas y fondos de contexto |
-| Acento | `#8A5A0F` | Avisos, foco y datos que requieren atención |
-| Fondo | `#F3F6F4` | Pantalla |
-| Superficie | `#FFFFFF` | Tarjetas y secciones |
-| Texto / secundario | `#0F231F` / `#4F645E` | Lectura y ayuda |
-| Error | `#B3261E` | Error confirmado, acompañado de texto |
-| Separador | `#DDE6E2` | Borde decorativo de tarjetas |
-| Borde de control | `#6B817B` | Identificación de inputs/acciones delineadas |
+| Principal | `#1D4ED8` | Acción primaria, selección, enlaces |
+| Principal claro | `#E0E9FF` | Cabeceras operativas y fondos de contexto |
+| Barra de navegación | `#0F172A` / `#FFFFFF` | Encabezado de todas las pilas |
+| Acento | `#C2410C` | Avisos, foco y datos que requieren atención |
+| Fondo | `#EEF2F7` | Pantalla |
+| Superficie | `#FFFFFF` | Tarjetas y secciones, con sombra `depth` |
+| Texto / secundario | `#0F172A` / `#475569` | Lectura y ayuda |
+| Error | `#B42318` | Error confirmado, acompañado de texto |
+| Separador | `#E2E8F0` | Borde fino de tarjetas |
+| Borde de control | `#64748B` | Identificación de inputs/acciones delineadas |
 
 Estados del trabajo, siempre con texto e icono además del color:
 
 | Estado | Fondo / texto |
 | --- | --- |
-| Nuevo | `#EFF2F1` / `#455A54` |
-| En proceso | `#E8F0FE` / `#1E5BC6` |
-| Detenido | `#FDF1DC` / `#7A4E0C` |
-| Terminado | `#E3F4EC` / `#166E48` |
-| Entregado | `#DDEFEF` / `#14565B` |
-| Cancelado | `#EDF0F1` / `#4D6065` |
+| Nuevo | `#F1F5F9` / `#334155` |
+| En proceso | `#DBEAFE` / `#1E40AF` |
+| Detenido | `#FFEDD5` / `#9A3412` |
+| Terminado | `#DCFCE7` / `#166534` |
+| Entregado | `#CCFBF1` / `#115E59` |
+| Cancelado | `#F3F4F6` / `#4B5563` |
 
-Espaciado: 4, 8, 12, 16, 24 y 32. Radio de acción: 8; tarjeta: 12; cabecera: 20. Acción compartida: altura mínima 48. Formularios: máximo 720; espacios de trabajo/listas: máximo 1040; diálogos: máximo 560 y 92% del ancho disponible.
+Espaciado: 4, 8, 12, 16, 24 y 32. Radio de acción: 12; tarjeta: 16; cabecera: 24. Acción compartida: altura mínima 48. Formularios: máximo 720; espacios de trabajo/listas: máximo 1040; diálogos: máximo 560 y 92% del ancho disponible.
 
 Movimiento: entrada de sección 260 ms con opacidad y 8 px, 40 ms entre filas; pulsación 0.98 durante 120 ms; elevación de tarjeta 2 px durante 180 ms. Ninguna animación retrasa una acción y todo respeta «reducir movimiento».
 
