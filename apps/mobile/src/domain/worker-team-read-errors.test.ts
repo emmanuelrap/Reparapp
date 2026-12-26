@@ -15,7 +15,7 @@ test('team query errors request a fresh consultation without inventing an operat
   const expected = 'No se pudo consultar el equipo. Vuelve a consultar para obtener información vigente.';
   for (const error of [undefined, null, new Error('unknown'), new ItemError('REMOTE_ERROR'), new ItemError('INVALID_DATA')]) {
     assert.equal(readMessage(error), expected);
-    assert.doesNotMatch(readMessage(error), /intención|cambio|pago|cargo|enlace|guardado/i);
+    assert.doesNotMatch(readMessage(error), /guardado pendiente|cambio|pago|cargo|enlace|guardado/i);
   }
 });
 
@@ -23,7 +23,7 @@ test('query access, setup and local recovery causes delegate their exact message
   const expected = {
     ACCESS_DENIED: 'Solo un propietario activo puede administrar el equipo.',
     SETUP_REQUIRED: 'La gestión del equipo aún no está disponible. Contacta a soporte.',
-    STORAGE_ERROR: 'No se pudo conservar o recuperar tu captura. Reintenta sin borrar datos.',
+    STORAGE_ERROR: 'No se pudo conservar o recuperar tu borrador. Reintenta sin borrar datos.',
   };
   for (const [code, message] of Object.entries(expected)) {
     const error = new ItemError(code);
@@ -33,7 +33,7 @@ test('query access, setup and local recovery causes delegate their exact message
 });
 
 test('operational formatter retains intent recovery and invitation/access rejection', () => {
-  const fallback = 'No se confirmó el cambio. Conserva la intención y reintenta los mismos datos.';
+  const fallback = 'No se confirmó el cambio. Conserva los datos y reintenta los mismos datos.';
   for (const error of [new Error('unknown'), new ItemError('REMOTE_ERROR'), new ItemError('INVALID_DATA')]) {
     assert.equal(team.workerTeamError(error), fallback);
   }

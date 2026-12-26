@@ -66,7 +66,7 @@ function DemoApp() {
     if (account) setAccount({ identity: account.identity, session: selectBusiness(account.identity, businessId) });
   };
   return <PaperProvider theme={paperTheme} settings={icons}>
-    <StatusBar style={'dark'} />
+    <StatusBar style={'light'} />
     {!ready ? <Page>{error ? <>
       <Text accessibilityRole="alert">{error}</Text>
       <Button onPress={() => setAttempt(a => a + 1)}>Reintentar preparación local</Button>
@@ -101,7 +101,7 @@ export default function App() {
       process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_KEY);
     return <SafeAreaProvider>{config.mode === 'demo' ? <DemoApp /> :
       <PaperProvider theme={paperTheme} settings={icons}>
-        <StatusBar style={'dark'} />
+        <StatusBar style={'light'} />
         <SupabaseAuthApp url={config.url} publishableKey={config.publishableKey} />
       </PaperProvider>}</SafeAreaProvider>;
   } catch {

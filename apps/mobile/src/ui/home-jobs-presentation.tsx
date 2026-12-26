@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Icon, Text, TouchableRipple, useTheme } from 'react-native-paper';
 import type { JobDetail, JobStatus } from '../domain/types';
 import { activeHomeStatuses, priorityLabels } from '../domain/workshop-home';
-import { jobStatusStyle, layout, spacing, shape } from '../theme';
+import { depth, jobStatusStyle, layout, spacing, shape } from '../theme';
 import { JobStatusBadge, statusLabels, workshopDate } from './components';
-import { WorkReveal, WorkSurface } from './work-surfaces';
+import { PressScale, WorkReveal, WorkSurface } from './work-surfaces';
 import { longTextWrap } from './text-wrap';
 import { shortId } from './shared';
 
@@ -16,16 +16,16 @@ export function HomeStatusSummary({ counts, onSelect }: {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   return <WorkReveal><View style={homeJobsVisual.metrics}>
-    {activeHomeStatuses.map(status => <TouchableRipple key={status}
+    {activeHomeStatuses.map(status => <PressScale key={status} style={{ flexGrow: 1, flexBasis: width < 768 ? '46%' : '22%' }}>{press => <TouchableRipple {...press}
       onPress={() => onSelect(status)} accessibilityRole="button"
       accessibilityLabel={`${statusLabels[status]}: ${counts[status]}. Ver trabajos`}
-      style={[homeJobsVisual.metric, { flexBasis: width < 768 ? '46%' : '22%', backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}>
+      style={[homeJobsVisual.metric, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }]}>
       <View style={homeJobsVisual.metricContent}>
         <View style={[homeJobsVisual.metricGlyph,{backgroundColor:jobStatusStyle[status].background}]}><Icon source={jobStatusStyle[status].icon} size={20} color={jobStatusStyle[status].foreground} /></View>
         <View style={homeJobsVisual.metricLabel}><Text variant="headlineSmall">{counts[status]}</Text>
           <Text variant="labelMedium" style={[longTextWrap, { color: theme.colors.onSurfaceVariant }]}>{statusLabels[status]}</Text></View>
       </View>
-    </TouchableRipple>)}
+    </TouchableRipple>}</PressScale>)}
   </View></WorkReveal>;
 }
 
@@ -53,7 +53,7 @@ export function JobListRecord({ detail, timezone, onOpen, priorityDay, cover, fi
       <View style={homeJobsVisual.recordMain}>
     <View style={homeJobsVisual.metadata}><JobStatusBadge status={job.status} />
       <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>#{shortId(job.id)}</Text></View>
-    <TouchableRipple onPress={onOpen} accessibilityRole="button"
+    <PressScale>{press => <TouchableRipple onPress={onOpen} accessibilityRole="button" {...press}
       accessibilityLabel={'Abrir trabajo de ' + vehicle.description + ', cliente ' + customer.name}
       accessibilityHint="Ver detalle del trabajo" style={homeJobsVisual.openRecord}>
       <View style={homeJobsVisual.recordHeading}>
@@ -61,7 +61,7 @@ export function JobListRecord({ detail, timezone, onOpen, priorityDay, cover, fi
           <Text variant="bodySmall" style={[longTextWrap, { color: theme.colors.onSurfaceVariant }]}>{customer.name}</Text></View>
         <Icon source="chevron-right" size={24} color={theme.colors.primary} />
       </View>
-    </TouchableRipple>
+    </TouchableRipple>}</PressScale>
     <Text variant="bodyMedium" style={longTextWrap}>{job.intake_reason}</Text>
     {priorityDay ? priorityLabels(job, priorityDay).map(label => <Text key={label} variant="labelMedium" style={{ color: jobStatusStyle.blocked.foreground }}>{label}</Text>) : null}
       </View>
@@ -86,12 +86,13 @@ export const homeJobsVisual = StyleSheet.create({
   filterHeading: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: spacing.xs },
   controls: { gap: spacing.sm, padding: spacing.compact },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  metric: { flexGrow: 1, minHeight: layout.touchTarget, borderRadius: shape.surface, borderWidth: 1, overflow: 'hidden' },
+  filters: { flexDirection: 'row', gap: spacing.xs, alignItems: 'center' },
+  metric: { flexGrow: 1, minHeight: layout.touchTarget, borderRadius: shape.surface, borderWidth: 1, overflow: 'hidden', ...Platform.select({ web: { boxShadow: depth.web } as object, default: {} }) },
   metricContent: { flexDirection: 'row', alignItems: 'center', gap: spacing.compact, padding: spacing.compact },
   priorityEmpty: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
   metricLabel: { flex: 1, minWidth: 0, alignItems: 'flex-start', gap: 0 },
   shortcut: { borderTopWidth: 1, borderBottomWidth: 1, minHeight: layout.touchTarget },
-  metricGlyph: { width: 38, height: 38, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center' },
+  metricGlyph: { width: 40, height: 40, borderRadius: shape.control, alignItems: 'center', justifyContent: 'center' },
   identity: { flex: 1, minWidth: 0, gap: 2 },
   record: { gap: spacing.compact, padding: spacing.md },
   recordColumns: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },

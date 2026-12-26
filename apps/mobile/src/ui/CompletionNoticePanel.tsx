@@ -12,8 +12,8 @@ import {createReceptionStorage} from '../data/reception-storage';
 import {ActionButton,DataState} from './components';import {Section} from './shared';
 import {useRemoteResource,useRefreshOnFocus} from './useRemoteResource';
 function errorMessage(e:unknown){
- const messages:Record<string,string>={SETUP_REQUIRED:'El aviso de terminación aún no está disponible. Puedes preparar tu mensaje manualmente.',NOTICE_STALE:'El trabajo cambió y este aviso ya no está vigente.',NOTICE_HANDLED:'Otro integrante ya atendió este aviso.',CAPTURE_CHANGED:'Tu borrador cambió. No lo reemplazamos al recuperar el aviso.',STORAGE_ERROR:'No se pudo conservar o recuperar la captura. Reintenta sin borrar datos.',ACCESS_DENIED:'Comprueba que tu sesión siga teniendo acceso al negocio.'};
- return e instanceof ItemError&&messages[e.code]||'No se confirmó el registro del aviso. Reintenta la misma intención; no se abrirá WhatsApp.';
+ const messages:Record<string,string>={SETUP_REQUIRED:'El aviso de terminación aún no está disponible. Puedes preparar tu mensaje manualmente.',NOTICE_STALE:'El trabajo cambió y este aviso ya no está vigente.',NOTICE_HANDLED:'Otro integrante ya atendió este aviso.',CAPTURE_CHANGED:'Tu borrador cambió. No lo reemplazamos al recuperar el aviso.',STORAGE_ERROR:'No se pudo conservar o recuperar el borrador. Reintenta sin borrar datos.',ACCESS_DENIED:'Comprueba que tu sesión siga teniendo acceso al negocio.'};
+ return e instanceof ItemError&&messages[e.code]||'No se confirmó el registro del aviso. Vuelve a intentarlo con los mismos datos; no se abrirá WhatsApp.';
 }
 export function CompletionNoticePanel({service,scope,drafts,draft,enabled,disabled,onBlocked,onDraft}:{service:CompletionNoticeService;scope:MessageScope;drafts:MessageDrafts;draft:MessageDraft|null;enabled:boolean;disabled:boolean;onBlocked:(blocked:boolean)=>void;onDraft:(draft:MessageDraft|null)=>void}){
  const actions=useMemo(()=>new CompletionActions(createReceptionStorage(),drafts,service),[drafts,service]);
@@ -45,7 +45,7 @@ export function CompletionNoticePanel({service,scope,drafts,draft,enabled,disabl
  return <>
  {!ready||pending||error?<Section title="Aviso de terminación">
   <DataState loading={!ready&&!error} error={error} onRetry={!ready?()=>setAttempt(n=>n+1):undefined}/>
-  {pending?<><Text>Hay un registro pendiente. Conservamos el mensaje y la misma intención para reintentar; esto no comparte contenido.</Text><PendingTabWarning/><ActionButton disabled={disabled||busy} loading={busy} onPress={()=>void run(()=>actions.retry(scope),pending.capture)}>Reintentar registro del aviso</ActionButton>{conflict?<ActionButton disabled={disabled||busy} onPress={()=>setConfirm('release')}>Conservar mensaje y cerrar pendiente</ActionButton>:null}</>:null}
+  {pending?<><Text>Hay un registro pendiente. Conservamos el mensaje y los mismos datos para reintentar; esto no comparte contenido.</Text><PendingTabWarning/><ActionButton disabled={disabled||busy} loading={busy} onPress={()=>void run(()=>actions.retry(scope),pending.capture)}>Reintentar registro del aviso</ActionButton>{conflict?<ActionButton disabled={disabled||busy} onPress={()=>setConfirm('release')}>Conservar mensaje y cerrar pendiente</ActionButton>:null}</>:null}
  </Section>:null}
  {enabled?<DataState loading={r.loading} error={r.error} onRetry={r.retry}/>:null}
  {ready&&!pending&&r.data?.handling===null?<Section title="Trabajo terminado · aviso pendiente">
@@ -56,6 +56,6 @@ export function CompletionNoticePanel({service,scope,drafts,draft,enabled,disabl
   <ActionButton disabled={disabled||busy||r.loading} onPress={()=>choose('dismissed')}>Omitir aviso</ActionButton>
  </Section>:null}
  {r.data?.handling?<Text>Aviso {r.data.handling==='used'?'incorporado al borrador':'omitido'}. No confirma envío al cliente.</Text>:null}
- <Portal><Dialog visible={confirm!==null} onDismiss={()=>setConfirm(null)}><Dialog.Title>{confirm==='used'?'Incorporar aviso':confirm==='dismissed'?'Omitir aviso':'Cerrar pendiente local'}</Dialog.Title><Dialog.Content><Text>{confirm==='used'?'Se reemplazarán el mensaje, teléfono y opción de resumen por la sugerencia. El borrador se guardará antes de registrar el aviso.':confirm==='dismissed'?'Se marcará este aviso como omitido para el negocio. Tu mensaje no cambia.':'Se conserva tu mensaje y se cierra esta intención local. El aviso del negocio no se modifica.'}</Text></Dialog.Content><Dialog.Actions><ActionButton onPress={()=>setConfirm(null)}>Volver</ActionButton><ActionButton disabled={disabled||busy} onPress={confirmAction}>Confirmar</ActionButton></Dialog.Actions></Dialog></Portal>
+ <Portal><Dialog visible={confirm!==null} onDismiss={()=>setConfirm(null)}><Dialog.Title>{confirm==='used'?'Incorporar aviso':confirm==='dismissed'?'Omitir aviso':'Cerrar pendiente local'}</Dialog.Title><Dialog.Content><Text>{confirm==='used'?'Se reemplazarán el mensaje, teléfono y opción de resumen por la sugerencia. El borrador se guardará antes de registrar el aviso.':confirm==='dismissed'?'Se marcará este aviso como omitido para el negocio. Tu mensaje no cambia.':'Se conserva tu mensaje y se cierra este guardado pendiente. El aviso del negocio no se modifica.'}</Text></Dialog.Content><Dialog.Actions><ActionButton onPress={()=>setConfirm(null)}>Volver</ActionButton><ActionButton disabled={disabled||busy} onPress={confirmAction}>Confirmar</ActionButton></Dialog.Actions></Dialog></Portal>
  </>;
 }

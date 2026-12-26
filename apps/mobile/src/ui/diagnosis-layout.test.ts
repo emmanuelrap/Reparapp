@@ -14,9 +14,9 @@ test('diagnosis fields share feedback and retain existing character and correcti
 });
 
 test('discard requires a decision and serializes only local cleanup', () => {
-  assert.match(text, /onPress=\{\(\)=>\{if\(!copyActive\)setDiscardOpen\(true\);\}\}>Descartar captura/);
+  assert.match(text, /onPress=\{\(\)=>\{if\(!copyActive\)setDiscardOpen\(true\);\}\}>Descartar borrador/);
   assert.match(text, /<Dialog visible=\{discardOpen\} dismissable=\{!busy\}/);
-  assert.match(text, />Conservar captura<\/ActionButton>/);
+  assert.match(text, />Conservar borrador<\/ActionButton>/);
   const start = text.indexOf('const discard=async'), end = text.indexOf('const save=async');
   const discard = text.slice(start, end);
   assert.match(discard, /if\(copyActive\|\|saving.current\|\|!current.current\|\|current.current.pending\)return/);

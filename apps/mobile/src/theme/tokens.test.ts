@@ -33,8 +33,8 @@ test('theme A text pairs meet 4.5:1 without relying on large text', () => {
 });
 test('shared controls retain usable targets and restrained corners', () => {
   assert.equal(layout.touchTarget, 48);
-  assert.equal(shape.control, 8);
-  assert.equal(shape.surface, 12);
+  assert.equal(shape.control, 12);
+  assert.equal(shape.surface, 16);
   for (const status of Object.values(jobStatusStyle)) assert.ok(status.icon);
 });
 test('every navigation root uses the shared light adapter', () => {

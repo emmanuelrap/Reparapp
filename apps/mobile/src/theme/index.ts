@@ -2,7 +2,7 @@ import type { NativeStackNavigationOptions } from '@react-navigation/native-stac
 import { DefaultTheme } from '@react-navigation/native';
 import { MD3LightTheme, type MD3Theme } from 'react-native-paper';
 import { colors, shape, typography } from './tokens';
-export { colors, spacing, shape, layout, motion, typography, jobStatusStyle } from './tokens';
+export { colors, spacing, shape, layout, motion, typography, jobStatusStyle, depth } from './tokens';
 
 // One palette, two library adapters. Preserve their complete schemas and fonts.
 export const paperTheme: MD3Theme = {
@@ -23,8 +23,8 @@ export const paperTheme: MD3Theme = {
     errorContainer: colors.errorContainer, onErrorContainer: colors.onErrorContainer,
     inverseSurface: colors.inverseSurface, inverseOnSurface: colors.inverseOnSurface,
     inversePrimary: colors.inversePrimary,
-    surfaceDisabled: 'rgba(24,39,43,0.12)', onSurfaceDisabled: 'rgba(24,39,43,0.38)',
-    backdrop: 'rgba(24,39,43,0.40)', elevation: colors.elevation,
+    surfaceDisabled: 'rgba(15,23,42,0.12)', onSurfaceDisabled: 'rgba(15,23,42,0.38)',
+    backdrop: 'rgba(15,23,42,0.45)', elevation: colors.elevation,
   },
   fonts: {
     ...MD3LightTheme.fonts,
@@ -43,10 +43,10 @@ export const navigationTheme = {
     card: colors.surface, text: colors.text, border: colors.divider, notification: colors.error },
 };
 
-// Brand the route bar, not the navigation card or any overlay.
+// Frame the route bar in ink, not the navigation card or any overlay.
 export const navigationHeader = {
-  headerStyle: { backgroundColor: colors.primary },
-  headerTintColor: colors.onPrimary,
+  headerStyle: { backgroundColor: colors.header },
+  headerTintColor: colors.onHeader,
   headerTitleStyle: typography.navigationTitle,
   headerShadowVisible: false,
   headerBackButtonDisplayMode: 'minimal',

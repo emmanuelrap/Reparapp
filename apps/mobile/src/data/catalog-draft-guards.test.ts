@@ -30,7 +30,7 @@ for(const kind of ['service','store','material'] as const) test(`${kind}: pendin
  assert.equal(await store.replaceIfUnchanged(target,draft,{...draft,pending:null}),false);
  assert.equal(await store.releasePending(target,otherId),null);
  const released=await store.releasePending(target,id);assert.equal(released.pending,null);
- const changed={...released,fields:{...released.fields,name:'Otra captura'}};
+ const changed={...released,fields:{...released.fields,name:'Otro borrador'}};
  await second.write(target,changed);
  assert.equal(await store.discardIfUnchanged(target,released),false);
  assert.equal(await store.replaceIfUnchanged(target,released,{...released,fields}),false);

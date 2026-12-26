@@ -90,8 +90,8 @@ test('specific causes and the compound journal recovery branch retain their mess
   for (const [code,message] of [cases[0],['STORAGE_ERROR','No pudimos recuperar o conservar el intento. Reintenta sin borrarlo.']]) assert.equal(lifecycleRead(new ItemError(code)),message);
   for (const [code,message] of [
     ['AUTH_REQUIRED','Inicia sesión para continuar.'],
-    ['SETUP_REQUIRED','Los ajustes del negocio aún no están habilitados. Si tienes una captura, consérvala y contacta a soporte.'],
-    ['STORAGE_ERROR','No se pudo conservar o recuperar la captura. Reintenta sin borrar datos.'],
+    ['SETUP_REQUIRED','Los ajustes del negocio aún no están habilitados. Si tienes un borrador, consérvala y contacta a soporte.'],
+    ['STORAGE_ERROR','No se pudo conservar o recuperar el borrador. Reintenta sin borrar datos.'],
   ]) assert.equal(settingsRead(new ItemError(code)),message);
 });
 
@@ -99,8 +99,8 @@ test('operational errors continue to describe recovery and typed rejection', () 
   assert.equal(locations.locationError(new ItemError('REMOTE_ERROR')),'No se confirmó el cambio. Conservamos el intento para reintentarlo sin duplicar locales.');
   assert.equal(locations.locationError(new ItemError('INVALID_DATA')),'No se confirmó el local solicitado. Conservamos el intento para comprobarlo.');
   assert.equal(locations.lifecycleError(new ItemError('LOCATION_HAS_PENDING_WORK')),'Antes de cerrar, entrega o cancela los trabajos pendientes y resuelve las reclamaciones abiertas.');
-  assert.equal(settings.settingsError(new ItemError('REMOTE_ERROR')),'No se confirmó el guardado. Conserva la captura y reintenta la misma intención.');
-  assert.equal(settings.settingsError(new ItemError('VERSION_CONFLICT')),'Los ajustes cambiaron. Vuelve y conserva el borrador para consultar los ajustes actuales, o descarta tu captura en otras opciones de edición.');
+  assert.equal(settings.settingsError(new ItemError('REMOTE_ERROR')),'No se confirmó el guardado. Conserva el borrador y vuelve a intentarlo con los mismos datos.');
+  assert.equal(settings.settingsError(new ItemError('VERSION_CONFLICT')),'Los ajustes cambiaron. Vuelve y conserva el borrador para consultar los ajustes actuales, o descarta tu borrador en otras opciones de edición.');
 });
 
 test('only the four consultation hooks connect to contextual formatters', () => {

@@ -95,7 +95,7 @@ export function JobItemsPanel({ supplyService, reader, writer, drafts:store, ser
   const [purchaseOpen, setPurchaseOpen] = useState(false), [warrantyOpen, setWarrantyOpen] = useState(false);
   useEffect(() => {
     mounted.current = true; let active = true; setRestoreError(''); setReady(false);
-    void drafts.read(scope).then(value => { if (active) { current.current = value; setDraft(value); setReady(true); if (value) setNotice('Captura recuperada de este dispositivo.'); if (refreshAfterRecovery.current) { refreshAfterRecovery.current = false; onSaved(); } } })
+    void drafts.read(scope).then(value => { if (active) { current.current = value; setDraft(value); setReady(true); if (value) setNotice('Borrador recuperado de este dispositivo.'); if (refreshAfterRecovery.current) { refreshAfterRecovery.current = false; onSaved(); } } })
       .catch(() => { if (active) setRestoreError(itemRecoveryWarning); });
     return () => { active = false; mounted.current = false; };
   }, [drafts, scope.actorId, scope.businessId, scope.jobId, restoreAttempt]);
@@ -103,7 +103,7 @@ export function JobItemsPanel({ supplyService, reader, writer, drafts:store, ser
     if(detachedCopy)return;
     current.current = next; setUnconfirmedDraft(next); setDraft(next); setNotice(''); setFeedback(null); setError('');
     void drafts.write(scope, next).then(() => { if (mounted.current && current.current === next) {setUnconfirmedDraft(null);setNotice(draftSavedCopy(Platform.OS));} })
-      .catch(e => { if (mounted.current && current.current === next) { if(e&&typeof e==='object'&&'code' in e&&e.code==='OPERATION_PENDING'){setReady(false);setRestoreError('La captura cambió en otra pantalla. Tu edición no se guardó; vuelve a consultar.');}else setError(itemErrorMessage(e)); } });
+      .catch(e => { if (mounted.current && current.current === next) { if(e&&typeof e==='object'&&'code' in e&&e.code==='OPERATION_PENDING'){setReady(false);setRestoreError('El borrador cambió en otra pantalla. Tu edición no se guardó; vuelve a consultar.');}else setError(itemErrorMessage(e)); } });
   };
   const update = <K extends keyof ItemFields>(key: K, value: ItemFields[K]) => {
     const d = current.current; if (!d || d.pending || saving.current) return;
@@ -123,16 +123,16 @@ export function JobItemsPanel({ supplyService, reader, writer, drafts:store, ser
       await writer.add(scope, pending);
       sending = false;
       let cleared = false; try { cleared = await drafts.clear(scope, pending.operation_key); } catch { /* The item is confirmed; reread local state before further actions. */ }
-      if (cleared === false) { if (mounted.current) { current.current = null; setDraft(null); setReady(false); setRestoreError('El concepto se confirmó, pero no se pudo confirmar el estado de la captura local. Vuelve a consultar.'); refreshAfterRecovery.current = true; resource.retry(); } return; }
+      if (cleared === false) { if (mounted.current) { current.current = null; setDraft(null); setReady(false); setRestoreError('El concepto se confirmó, pero no se pudo confirmar el estado de el borrador. Vuelve a consultar.'); refreshAfterRecovery.current = true; resource.retry(); } return; }
       current.current = null;
       if (mounted.current) { setDraft(null); setNotice('Concepto agregado al trabajo.'); resource.retry(); onSaved(); }
     } catch (e) { if (mounted.current) {
       const f = current.current?.pending ? null : itemFieldFeedback(e, current.current?.fields.kind==='service'?serviceFeedbackFields:undefined);
-      setFeedback(f); setError(f ? '' : e instanceof ItemError && e.code==='OPERATION_PENDING' ? '' : e instanceof ItemError && e.code === 'VALIDATION_ERROR' && retryingPending ? 'No se pudo confirmar el intento anterior. Conserva la captura y contacta a soporte antes de modificarla.' : itemErrorMessage(e));
+      setFeedback(f); setError(f ? '' : e instanceof ItemError && e.code==='OPERATION_PENDING' ? '' : e instanceof ItemError && e.code === 'VALIDATION_ERROR' && retryingPending ? 'No se pudo confirmar el intento anterior. Conserva el borrador y contacta a soporte antes de modificarlo.' : itemErrorMessage(e));
       if (f && ['description','cost','store','purchasedOn'].includes(f.field)) setPurchaseOpen(true);
       if (f && ['warrantyMonths','coverage','exclusions'].includes(f.field)) setWarrantyOpen(true);
-      if(e instanceof ItemError&&e.code==='OPERATION_PENDING'){focusConflict.current=true;current.current=null;setDraft(null);setReady(false);setRestoreError('La captura cambió en otra pantalla. Tu edición no se guardó; vuelve a consultar.');return;}
-      if (e instanceof ItemError && current.current?.pending && (e.code === 'JOB_CLOSED' || (sending && !retryingPending && e.code === 'VALIDATION_ERROR'))) { const frozen=current.current;try{const corrected=await drafts.releasePending(scope,frozen.pending!.operation_key);if(!mounted.current||current.current!==frozen)return;if(!corrected){setReady(false);setRestoreError('La captura cambió. Vuelve a consultar antes de editar.');}else{current.current=corrected;setDraft(corrected);if(e.code==='JOB_CLOSED'){resource.retry();onSaved();}}}catch{if(mounted.current&&current.current===frozen){setReady(false);setRestoreError('No se pudo confirmar la captura. Vuelve a consultar.');}} }
+      if(e instanceof ItemError&&e.code==='OPERATION_PENDING'){focusConflict.current=true;current.current=null;setDraft(null);setReady(false);setRestoreError('El borrador cambió en otra pantalla. Tu edición no se guardó; vuelve a consultar.');return;}
+      if (e instanceof ItemError && current.current?.pending && (e.code === 'JOB_CLOSED' || (sending && !retryingPending && e.code === 'VALIDATION_ERROR'))) { const frozen=current.current;try{const corrected=await drafts.releasePending(scope,frozen.pending!.operation_key);if(!mounted.current||current.current!==frozen)return;if(!corrected){setReady(false);setRestoreError('El borrador cambió. Vuelve a consultar antes de editar.');}else{current.current=corrected;setDraft(corrected);if(e.code==='JOB_CLOSED'){resource.retry();onSaved();}}}catch{if(mounted.current&&current.current===frozen){setReady(false);setRestoreError('No se pudo confirmar el borrador. Vuelve a consultar.');}} }
     } }
     finally { saving.current = false; if (mounted.current) setBusy(false); }
   };
@@ -162,7 +162,7 @@ export function JobItemsPanel({ supplyService, reader, writer, drafts:store, ser
         {resource.data.items.filter(i => i.kind === 'material').map(i => <ItemSummary key={i.id} item={i} deliveredOn={deliveredOn} />)}
         {!resource.data.items.some(i => i.kind === 'material') ? <Text variant="bodySmall">Sin insumos registrados.</Text> : null}
       </> : null}
-      {detachedCopy&&unconfirmedDraft?<View style={styles.gap}><Text variant="titleMedium">Tu captura sin guardar</Text><Text>Esta copia solo permanece en esta pantalla. Puedes seleccionar y copiar los datos antes de salir. Para seguir editando, descarta la copia cuando ya no la necesites.</Text><Text selectable style={longTextWrap}>{protectedText}</Text><DiscardUnsavedCopyButton focusReturnId={summaryHeadingId} onDiscard={()=>setUnconfirmedDraft(null)}/></View>:null}
+      {detachedCopy&&unconfirmedDraft?<View style={styles.gap}><Text variant="titleMedium">Tu borrador sin guardar</Text><Text>Esta copia solo permanece en esta pantalla. Puedes seleccionar y copiar los datos antes de salir. Para seguir editando, descarta la copia cuando ya no la necesites.</Text><Text selectable style={longTextWrap}>{protectedText}</Text><DiscardUnsavedCopyButton focusReturnId={summaryHeadingId} onDiscard={()=>setUnconfirmedDraft(null)}/></View>:null}
       {!draft && ready && !restoreError && resource.data && !closed ? <View style={styles.row}>
         <ActionButton mode="outlined" disabled={detachedCopy} onPress={() => commit({ schema_version: 1, fields: emptyItem('service', owner), pending: null })}>Agregar servicio realizado</ActionButton>
         <ActionButton mode="outlined" disabled={detachedCopy} onPress={() => commit({ schema_version: 1, fields: emptyItem('material'), pending: null })}>Agregar insumo</ActionButton>
@@ -172,11 +172,11 @@ export function JobItemsPanel({ supplyService, reader, writer, drafts:store, ser
     </Section>
     {draft ? <Section title={draft.fields.kind === 'service' ? 'Agregar servicio realizado' : 'Agregar insumo'}>
       <DataState error={error}/>
-      {draft.pending ? <><Text>Intención pendiente. Reintenta los mismos datos para evitar duplicados.</Text><PendingTabWarning/></> : null}
+      {draft.pending ? <><Text>Guardado pendiente. Reintenta los mismos datos para evitar duplicados.</Text><PendingTabWarning/></> : null}
       {draft.fields.kind === 'service' && resource.data ? <Accordion title="Elegir servicio del catálogo" titleNumberOfLines={0}>
         <View role="radiogroup" accessibilityLabel="Servicio del catálogo">{resource.data.templates.map(t => <RadioItem key={t.id} label={t.name} value={t.id} disabled={locked}
           status={draft.fields.templateId === t.id ? 'checked' : 'unchecked'} onPress={() => commit({ ...draft, fields: applyServiceTemplate(draft.fields, t) })} />)}</View>
-        {!resource.data.templates.length ? <Text>No hay servicios en el catálogo. Captura el nombre abajo.</Text> : null}
+        {!resource.data.templates.length ? <Text>No hay servicios en el catálogo. Borrador el nombre abajo.</Text> : null}
       </Accordion> : null}
       {field('name', draft.fields.kind === 'service' ? 'Servicio *' : 'Insumo o refacción *', false, 200)}
       {draft.fields.kind === 'material' ? <>
@@ -206,7 +206,7 @@ export function JobItemsPanel({ supplyService, reader, writer, drafts:store, ser
       {draft.fields.kind === 'service' && owner && !draft.fields.templateId ? <CheckItem label="Guardar también en catálogo de servicios" status={draft.fields.saveTemplate ? 'checked' : 'unchecked'} disabled={locked} onPress={() => update('saveTemplate', !draft.fields.saveTemplate)} /> : null}
       <WorkFormActions embedded>
         <ActionButton mode="contained" loading={busy} disabled={busy || !ready || detachedCopy || (!draft.pending && closed)} onPress={() => {if(Platform.OS==='web')conflictOrigin.current=document.activeElement;void save();}}>{draft.pending ? 'Reintentar guardado' : 'Guardar concepto'}</ActionButton>
-        {!draft.pending ? <ActionButton disabled={busy || !ready || detachedCopy} onPress={() => setDiscardOpen(true)}>Descartar captura</ActionButton> : null}
+        {!draft.pending ? <ActionButton disabled={busy || !ready || detachedCopy} onPress={() => setDiscardOpen(true)}>Descartar borrador</ActionButton> : null}
       </WorkFormActions>
     </Section> : null}
     {loadedEditorScope===editorScope ? <ServiceEditor items={resource.data?.items??[]} templates={resource.data?.templates??[]} available={!!resource.data&&!resource.loading&&!resource.error} writer={writer} drafts={serviceDrafts} scope={scope} closed={closed} onSaved={() => { resource.retry(); onSaved(); }} /> : null}
@@ -220,15 +220,15 @@ export function JobItemsPanel({ supplyService, reader, writer, drafts:store, ser
     {timezone&&!onWarrantyItems?<WarrantyPanel items={resource.data?.items??[]} available={!!resource.data&&!resource.loading&&!resource.error} timezone={timezone}
       deliveredOn={deliveredOn??null} deliveryReady={deliveryReady} cancelled={cancelled}/>:null}
     <Portal><Dialog visible={discardOpen} focusReturnId={summaryHeadingId} dismissable={!busy} onDismiss={() => { if (!busy) setDiscardOpen(false); }}>
-      <Dialog.Title>Descartar captura</Dialog.Title><Dialog.Content><Text>Se eliminará únicamente este borrador. Los conceptos guardados no cambian.</Text></Dialog.Content>
-      <Dialog.Actions><ActionButton disabled={busy} onPress={() => setDiscardOpen(false)}>Conservar captura</ActionButton>
+      <Dialog.Title>Descartar borrador</Dialog.Title><Dialog.Content><Text>Se eliminará únicamente este borrador. Los conceptos guardados no cambian.</Text></Dialog.Content>
+      <Dialog.Actions><ActionButton disabled={busy} onPress={() => setDiscardOpen(false)}>Conservar borrador</ActionButton>
         <ActionButton disabled={busy} onPress={() => {
           if (saving.current || current.current?.pending) return;
           saving.current = true; setBusy(true);
-          void drafts.discardIfUnchanged(scope,current.current!).then(removed => { if(mounted.current&&!removed){setDiscardOpen(false);setReady(false);setRestoreError('La captura cambió en otra pantalla. No la descartamos; vuelve a consultar.');return;}current.current = null; if (mounted.current) { setUnconfirmedDraft(null);setDraft(null); setDiscardOpen(false); setNotice('Captura descartada. Los conceptos registrados no cambiaron.'); } })
+          void drafts.discardIfUnchanged(scope,current.current!).then(removed => { if(mounted.current&&!removed){setDiscardOpen(false);setReady(false);setRestoreError('El borrador cambió en otra pantalla. No lo descartamos; vuelve a consultar.');return;}current.current = null; if (mounted.current) { setUnconfirmedDraft(null);setDraft(null); setDiscardOpen(false); setNotice('Borrador descartado. Los conceptos registrados no cambiaron.'); } })
             .catch(e => { if (mounted.current) { setDiscardOpen(false); setError(itemErrorMessage(e)); } })
             .finally(() => { saving.current = false; if (mounted.current) setBusy(false); });
-        }}>Descartar captura</ActionButton></Dialog.Actions>
+        }}>Descartar borrador</ActionButton></Dialog.Actions>
     </Dialog></Portal>
   </>;
 }

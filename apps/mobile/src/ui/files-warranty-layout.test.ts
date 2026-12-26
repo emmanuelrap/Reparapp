@@ -30,10 +30,10 @@ test('media presentation distinguishes web original validation from native compr
 });
 test('media discard stays secondary and pending reservations remain protected',()=>{
  const text=source('./JobMediaPanel.tsx');
- assert.match(text,/!draft.pending\?<Accordion title="Opciones de la captura"/);
+ assert.match(text,/!draft.pending\?<Accordion title="Opciones de el borrador"/);
  assert.match(text,/if\(copyActive\|\|locked.current\|\|!d\|\|d.pending\)return/);
- assert.match(text,/>Conservar captura<\/ActionButton>/);
- assert.match(text,/>Descartar captura<\/ActionButton>/);
+ assert.match(text,/>Conservar borrador<\/ActionButton>/);
+ assert.match(text,/>Descartar borrador<\/ActionButton>/);
  assert.match(text,/visible=\{confirmDiscard\} dismissable=\{!busy\}/);
 });
 test('local media preview precedes classification and the upload decision',()=>{
@@ -48,7 +48,7 @@ test('local media preview precedes classification and the upload decision',()=>{
 test('local media discard identifies its kind and selected category without changing cleanup',()=>{
  const text=source('./JobMediaPanel.tsx');
  assert.match(text,/<Text variant="titleSmall">\{draft.source.kind==='photo'\?'Foto':'Video'\} · \{mediaCategories\[draft.category\]\}<\/Text>/);
- assert.match(text,/onPress=\{\(\)=>void discard\(\)\}>Descartar captura/);
+ assert.match(text,/onPress=\{\(\)=>void discard\(\)\}>Descartar borrador/);
  assert.match(text,/await editorDrafts.clear\(scope,d\)/);
  assert.match(text,/await runtime.cleanup\(scope,d\)/);
 });

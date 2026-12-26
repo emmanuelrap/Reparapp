@@ -12,7 +12,7 @@ const nodes={
     {
       "line": 229,
       "variant": "bodyLarge",
-      "before": "<Text>{selectedCustomer ? 'Seleccionado: ' + selectedCustomer.name + ' · Ficha ' + shortId(selectedCustomer.id) : draft.fields.customerId ? 'Ficha seleccionada: ' + shortId(draft.fields.customerId) + ' (no disponible en esta lista)' : 'Selecciona una ficha'}</Text>"
+      "before": "<Text>{selectedCustomer ? 'Seleccionado: ' + selectedCustomer.name : draft.fields.customerId ? 'Ficha seleccionada: ' + shortId(draft.fields.customerId) + ' (no disponible en esta lista)' : 'Selecciona una ficha'}</Text>"
     },
     {
       "line": 232,

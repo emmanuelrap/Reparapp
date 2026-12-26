@@ -22,7 +22,7 @@ export function SupplyPicker({service,scope,kind,disabled,onSelect}:{service:Sup
  return <>
   <Accordion title={`Elegir ${noun} del catálogo`} titleNumberOfLines={0} expanded={open} onPress={()=>{if(!disabled){setOpen(v=>!v);}}}>
    <View style={styles.gap}>
-   {disabled?<Text>La operación está pendiente; la captura se conserva sin cambios.</Text>:null}
+   {disabled?<Text>La operación está pendiente; el borrador se conserva sin cambios.</Text>:null}
    <DataState loading={resource.loading} error={resource.error} onRetry={resource.retry}/>
    {!resource.loading&&!resource.error&&resource.data?<>
     <SearchInput placeholder={`Buscar ${noun}`} accessibilityLabel={`Buscar ${noun}`} value={search} onChangeText={setSearch} maxLength={200}/>

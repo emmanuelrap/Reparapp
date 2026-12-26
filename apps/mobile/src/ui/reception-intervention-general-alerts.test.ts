@@ -23,7 +23,7 @@ test('intervention keeps query, storage recovery and pending guards separate', (
   const text = source('./ClaimInterventionsPanel.tsx');
   assert.match(text, /error=\{resource.error\} onRetry=\{resource.retry\}/);
   assert.match(text, /storageError\?<View nativeID=\{storageId\}[^>]*><Text accessibilityRole="alert">\{storageError\}/);
-  assert.match(text, /Recuperar intención guardada/);
+  assert.match(text, /Recuperar guardado pendiente/);
   assert.match(text, /lock.current\|\|!ready\|\|storageError/);
   assert.match(text, /busy\|\|!!pending\|\|!ready\|\|!!storageError/);
 });

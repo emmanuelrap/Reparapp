@@ -32,7 +32,7 @@ test('followup retains field routing, restore/notice, read errors and pending ca
 test('estimate storage recovery and requested-service feedback remain separate from the general error', () => {
   const text = source('./JobEstimatesPanel.tsx');
   assert.match(text, /storageError\?<><Text accessibilityRole="alert">\{storageError\}/);
-  assert.match(text, /Recuperar intención/);
+  assert.match(text, /Recuperar guardado pendiente/);
   assert.match(text, /setServiceError\(e instanceof DomainError/);
   assert.match(text, /errorField=\{serviceError\}/);
   assert.match(text, /setPending\(r\);setServiceFields\(fields\);setAdding\(fields.length>0\)/);

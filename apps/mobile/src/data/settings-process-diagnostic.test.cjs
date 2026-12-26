@@ -5,7 +5,7 @@ const path=require('node:path');
 const {defaultSettings}=require('../domain/business-settings.ts');
 
 // Diagnostic: shared non-atomic storage is not the web sessionStorage adapter.
-test('ajustes en procesos separados pueden borrar una captura posterior con almacén compartido ficticio',{timeout:10000},async()=>{
+test('ajustes en procesos separados pueden borrar un borrador posterior con almacén compartido ficticio',{timeout:10000},async()=>{
  const children=['clear','write'].map(()=>fork(path.join(__dirname,'settings-process-fixture.cjs'),[],{execArgv:['--import','tsx'],stdio:['ignore','ignore','ignore','ipc']}));
  const entries=new Map();let ready=0,delayed,writeCompleted=false,timer,seeded=false;
  try{
@@ -19,7 +19,7 @@ test('ajustes en procesos separados pueden borrar una captura posterior con alma
      if(m.type==='ready'&&++ready===2)children[0].send({type:'start',action:'clear'});
      if(m.type==='storage'){
       if(m.method==='get'){
-       if(!seeded){entries.set(m.key,JSON.stringify({expectedVersion:0,fields:{...defaultSettings(),signature:'Captura anterior'},pending:null}));seeded=true;}
+       if(!seeded){entries.set(m.key,JSON.stringify({expectedVersion:0,fields:{...defaultSettings(),signature:'Borrador anterior'},pending:null}));seeded=true;}
        child.send({type:'reply',id:m.id,value:entries.get(m.key)??null});
       }
       if(m.method==='set'){entries.set(m.key,m.value);child.send({type:'reply',id:m.id});}

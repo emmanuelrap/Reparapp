@@ -40,11 +40,11 @@ test('closed shared dialogs unmount after their hooks, without retaining decisio
 test('confirmations name their effects without changing the existing request callbacks', () => {
   const team = source('./TeamScreen.tsx');
   assert.match(team, /confirm&&void save\(confirm\)/);
-  assert.match(team, /release\?'Cerrar intención':confirm\?\.action==='deactivate'\?'Retirar acceso':'Revocar invitación'/);
-  assert.match(source('./PaymentsPanel.tsx'), /dialog==='discard'\?'Descartar captura':draft\?\.action==='void'\?'Anular registro':'Registrar pago'/);
-  assert.match(source('./FollowupPanel.tsx'), /dialog==='confirm'\?selectedAction\?\.label\?\?'Guardar cambio':dialog==='reload'\?'Usar datos actuales':'Descartar captura'/);
+  assert.match(team, /release\?'Cerrar guardado pendiente':confirm\?\.action==='deactivate'\?'Retirar acceso':'Revocar invitación'/);
+  assert.match(source('./PaymentsPanel.tsx'), /dialog==='discard'\?'Descartar borrador':draft\?\.action==='void'\?'Anular registro':'Registrar pago'/);
+  assert.match(source('./FollowupPanel.tsx'), /dialog==='confirm'\?selectedAction\?\.label\?\?'Guardar cambio':dialog==='reload'\?'Usar datos actuales':'Descartar borrador'/);
   assert.match(source('./FollowupPanel.tsx'), /editorDrafts.discardIfUnchanged\(scope,current.current!\)/);
-  assert.match(source('./FollowupPanel.tsx'), /Captura descartada\. El estado y la fecha registrados no cambiaron\./);
+  assert.match(source('./FollowupPanel.tsx'), /Borrador descartado\. El estado y la fecha registrados no cambiaron\./);
   assert.match(source('./ServiceEditor.tsx'), /dialog==='perform'\?'Marcar realizado':dialog==='reload'\?'Usar datos actuales':'Descartar edición'/);
   for (const file of ['PaymentsPanel', 'FollowupPanel', 'ServiceEditor']) {
     assert.match(source(`./${file}.tsx`), /current.current\?\.pending/);

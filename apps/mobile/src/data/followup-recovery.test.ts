@@ -21,6 +21,6 @@ test('reminder journal captures the call-time intention even while a queued read
  const raw=storage();let release!:()=>void,entered!:()=>void;const started=new Promise<void>(resolve=>{entered=resolve;}),gate=new Promise<void>(resolve=>{release=resolve;});
  const journal=new AttentionJournal({...raw,async getItem(k){entered();await gate;return raw.getItem(k);}});
  const request:AttentionRequest={business_id:biz,job_id:job,operation_key:op,action:'create',notice_key:null,fingerprint:null,expected_revision:null,title:'Comprar pieza',scheduled_on:'2026-10-14'};
- const original={...request},reading=journal.read(scope);await started;const saving=journal.save(scope,request);request.title='Otra captura';request.scheduled_on='2026-10-20';release();await reading;await saving;
+ const original={...request},reading=journal.read(scope);await started;const saving=journal.save(scope,request);request.title='Otro borrador';request.scheduled_on='2026-10-20';release();await reading;await saving;
  assert.deepEqual(await new AttentionJournal(raw).read(scope),original);
 });

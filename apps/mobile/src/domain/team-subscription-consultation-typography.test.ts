@@ -19,7 +19,7 @@ test('static option explanations use principal and help variants',()=>{
 test('consultation roles do not replace conditional operational messages or choices',()=>{
  const t=source('TeamScreen.tsx'),s=source('SubscriptionScreen.tsx');
  assert(t.includes('<RecordRow key={m.id} title={m.name}>'));assert(t.includes('<Text variant="bodySmall">Vence:'));
- assert(t.includes('<Text>Hay una intención pendiente. Reintenta los mismos datos antes de crear otra.</Text>'));
+ assert(t.includes('<Text>Hay un guardado pendiente. Reintenta los mismos datos antes de crear otra.</Text>'));
  assert(s.includes("const selectedPlan=pending?.plan_code??plan,selectedMonths=pending?.months??months;"));
  assert(s.includes("onPress={()=>setPlan(p.code as 'personal'|'business')}"));assert(s.includes('onPress={()=>setMonths(t.months)}'));
  assert(s.includes('<Text>Hay un intento pendiente. Conservamos plan y periodo para reintentar sin duplicar la vigencia.</Text>'));

@@ -11,10 +11,12 @@ test('empty estimate selection explains its existing save block without altering
   assert.match(panel, /disabled=\{blocked\|\|!selected.length\} onPress=\{issue\}/);
 });
 
-test('job search groups input and explicit submit while preserving all submission paths', () => {
+test('job search submits from its icon or keyboard while preserving all submission paths', () => {
   const root = source('./WorkshopApp.tsx');
   assert.match(root, /<SearchInput ref=\{searchInput\} style=\{\{flexGrow:1,flexShrink:1,flexBasis:184,minWidth:0\}\}/);
-  assert.match(root, /accessibilityLabel="Aplicar búsqueda de trabajos" onPress=\{applySearch\}>Buscar/);
+  // The search icon and the keyboard's search key submit; no separate button.
+  assert.doesNotMatch(root, /Aplicar búsqueda de trabajos/);
+  assert.match(root, /returnKeyType="search"/);
   assert.match(root, /onIconPress=\{applySearch\} onSubmitEditing=\{applySearch\}/);
   assert.match(root, /onClearIconPress=\{clearSearch\}/);
   assert.match(root, /const clearSearch=\(\)=>\{setInput\(''\);setTerm\(''\);setCursors\(\[null\]\);/);

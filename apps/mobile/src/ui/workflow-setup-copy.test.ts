@@ -7,6 +7,6 @@ test('setup-specific workflow messages refer to availability and support instead
 });
 test('uncertain writes still offer the existing retry path without claiming success',()=>{
  for(const name of ['AttentionScreen.tsx','ClaimInterventionsPanel.tsx','JobEstimatesPanel.tsx','MaterialReplacementsPanel.tsx','WarrantyClaimsPanel.tsx']){
-  const s=readFileSync(new URL('./'+name,import.meta.url),'utf8');assert.match(s,/No se confirm[oó]/,name);assert.match(s,/intenci[oó]n/,name);
+  const s=readFileSync(new URL('./'+name,import.meta.url),'utf8');assert.match(s,/No se confirm[oó]/,name);assert.match(s,/mismos datos|guardado pendiente/,name);
  }
 });

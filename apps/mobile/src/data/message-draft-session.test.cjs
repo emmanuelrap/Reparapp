@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');const {MessageDraftSession}=require('./customer-message.ts');
-test('dos editores no sobrescriben la captura ajena y el editor conserva sus datos',async()=>{
+test('dos editores no sobrescriben el borrador ajena y el editor conserva sus datos',async()=>{
  const id='00000000-0000-4000-8000-000000000001',scope={actorId:id,businessId:id,jobId:id};let raw=null;
  const storage={async getItem(){return raw},async setItem(k,v){raw=v},async removeItem(){raw=null}},a=new MessageDraftSession(storage),b=new MessageDraftSession(storage),initial={phone:'',text:'Original',template:'received',includeSummary:false,lastAttempt:null};
  await a.initialize(scope);await a.write(scope,initial);await b.initialize(scope);

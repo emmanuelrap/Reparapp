@@ -3,7 +3,7 @@ test('un editor no aplica su base a otro negocio o trabajo',async()=>{
  const a='00000000-0000-4000-8000-000000000001',b='00000000-0000-4000-8000-000000000002',scope={actorId:a,businessId:a,jobId:a},other={...scope,jobId:b},cells=new Map();
  const storage={async getItem(k){return cells.get(k)??null},async setItem(k,v){cells.set(k,v)},async removeItem(k){cells.delete(k)}},session=new MessageDraftSession(storage),otherStore=new MessageDrafts(storage),base={phone:'',text:'Base idéntica',template:'received',includeSummary:false,lastAttempt:null};
  await session.initialize(scope);await session.write(scope,base);await otherStore.write(other,base);
- await assert.rejects(session.write(other,{...base,text:'Captura equivocada'}));assert.deepEqual(await otherStore.read(other),base);
+ await assert.rejects(session.write(other,{...base,text:'Borrador equivocado'}));assert.deepEqual(await otherStore.read(other),base);
 });
 
 test('una lectura tardía no sustituye el contexto elegido después',async()=>{

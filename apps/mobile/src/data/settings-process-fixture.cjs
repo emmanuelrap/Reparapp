@@ -10,7 +10,7 @@ process.on('message',async message=>{
  if(message.type==='exit'){process.exit(0);return;}
  if(message.type!=='start')return;
  try{
-  const result=message.action==='clear'?await drafts.clear(scope):await drafts.write(scope,{expectedVersion:0,fields:{...defaultSettings(),signature:'Captura posterior'},pending:null});
+  const result=message.action==='clear'?await drafts.clear(scope):await drafts.write(scope,{expectedVersion:0,fields:{...defaultSettings(),signature:'Borrador posterior'},pending:null});
   process.send({type:'result',result});
  }catch(error){process.send({type:'error',message:String(error)});}
 });

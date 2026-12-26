@@ -1,18 +1,20 @@
 // Product A: light only. Print/export layouts have a separate fixed contract.
-// Verde del taller como color principal, azul para "en proceso" y ámbar para
-// lo que requiere atención: el color comunica estado, no solo decora.
+// Dirección «Taller moderno»: azul de trabajo para acciones y selección, barra
+// de navegación tinta para enmarcar, naranja para lo que requiere atención.
+// El color comunica estado, no solo decora; cada estado lleva texto e icono.
 export const colors = {
-  primary: '#0B5D52', onPrimary: '#FFFFFF', primaryContainer: '#E2F0EB', onPrimaryContainer: '#123E42',
-  secondary: '#3C5750', onSecondary: '#FFFFFF', secondaryContainer: '#E5EEEE', onSecondaryContainer: '#263D40',
-  background: '#F3F6F4', surface: '#FFFFFF', surfaceVariant: '#E8EFEC',
-  text: '#0F231F', muted: '#4F645E', outline: '#6B817B', divider: '#DDE6E2',
-  error: '#B3261E', errorContainer: '#FDE8EA', onErrorContainer: '#7D1520',
-  inverseSurface: '#0F231F', inverseOnSurface: '#F3F6F4', inversePrimary: '#9DD5D7',
-  accent: '#8A5A0F', onAccent: '#FFFFFF', accentContainer: '#FDF1DC',
-  elevation: { level0: 'transparent', level1: '#F9FCFA', level2: '#F1F6F3', level3: '#E9F1ED', level4: '#E3EDE8', level5: '#DDE9E3' },
+  primary: '#1D4ED8', onPrimary: '#FFFFFF', primaryContainer: '#E0E9FF', onPrimaryContainer: '#1E3A8A',
+  secondary: '#334155', onSecondary: '#FFFFFF', secondaryContainer: '#E2E8F0', onSecondaryContainer: '#1E293B',
+  background: '#EEF2F7', surface: '#FFFFFF', surfaceVariant: '#F1F5F9',
+  text: '#0F172A', muted: '#475569', outline: '#64748B', divider: '#E2E8F0',
+  error: '#B42318', errorContainer: '#FEE4E2', onErrorContainer: '#7A1A14',
+  inverseSurface: '#0F172A', inverseOnSurface: '#F1F5F9', inversePrimary: '#A5BFFF',
+  accent: '#C2410C', onAccent: '#FFFFFF', accentContainer: '#FFEDD5',
+  header: '#0F172A', onHeader: '#FFFFFF',
+  elevation: { level0: 'transparent', level1: '#F8FAFC', level2: '#F1F5F9', level3: '#EAF0F7', level4: '#E6ECF5', level5: '#E1E8F2' },
 } as const;
 export const spacing = { xxs: 2, xs: 4, sm: 8, compact: 12, md: 16, lg: 24, xl: 32 } as const;
-export const shape = { control: 8, surface: 12, hero: 20, pill: 999 } as const;
+export const shape = { control: 12, surface: 16, hero: 24, pill: 999 } as const;
 export const layout = { contentWidth: 720, workspaceWidth: 1040, dialogWidth: 560, menuHeight: 420, touchTarget: 48 } as const;
 export const motion = {
   // Entrada de secciones y tarjetas: corta, con un desplazamiento mínimo.
@@ -22,20 +24,25 @@ export const motion = {
   hoverLift: 2, hoverMs: 180,
 } as const;
 export const typography = {
-  headlineSmall: { fontSize: 26, lineHeight: 32, fontWeight: '700' },
-  titleLarge: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
+  headlineSmall: { fontSize: 26, lineHeight: 32, fontWeight: '800', letterSpacing: -0.3 },
+  titleLarge: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.2 },
   titleMedium: { fontSize: 18, lineHeight: 24, fontWeight: '700' },
   bodyLarge: { fontSize: 16, lineHeight: 24 },
   bodyMedium: { fontSize: 16, lineHeight: 24 },
   bodySmall: { fontSize: 14, lineHeight: 20 },
-  navigationTitle: { fontSize: 18, fontWeight: '700' },
+  navigationTitle: { fontSize: 18, fontWeight: '700', letterSpacing: -0.2 },
   labelLarge: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
 } as const;
 export const jobStatusStyle = {
-  new: { background: '#EFF2F1', foreground: '#455A54', icon: 'clipboard-outline' },
-  in_progress: { background: '#E8F0FE', foreground: '#1E5BC6', icon: 'wrench-outline' },
-  blocked: { background: '#FDF1DC', foreground: '#7A4E0C', icon: 'pause-circle-outline' },
-  completed: { background: '#E3F4EC', foreground: '#166E48', icon: 'check-circle-outline' },
-  delivered: { background: '#DDEFEF', foreground: '#14565B', icon: 'package-variant-closed-check' },
-  cancelled: { background: '#EDF0F1', foreground: '#4D6065', icon: 'close-circle-outline' },
+  new: { background: '#F1F5F9', foreground: '#334155', icon: 'clipboard-outline' },
+  in_progress: { background: '#DBEAFE', foreground: '#1E40AF', icon: 'wrench-outline' },
+  blocked: { background: '#FFEDD5', foreground: '#9A3412', icon: 'pause-circle-outline' },
+  completed: { background: '#DCFCE7', foreground: '#166534', icon: 'check-circle-outline' },
+  delivered: { background: '#CCFBF1', foreground: '#115E59', icon: 'package-variant-closed-check' },
+  cancelled: { background: '#F3F4F6', foreground: '#4B5563', icon: 'close-circle-outline' },
+} as const;
+// Sombra suave común: separa superficies blancas del fondo sin bordes pesados.
+export const depth = {
+  web: '0 1px 2px rgba(15,23,42,0.06), 0 4px 14px rgba(15,23,42,0.06)',
+  native: { elevation: 2, shadowColor: '#0F172A', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 2 } },
 } as const;

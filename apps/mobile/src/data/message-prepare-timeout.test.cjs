@@ -4,7 +4,7 @@ const {MessageDispatchController,MessageDispatchStore}=require('./message-dispat
 const {MessageHistoryService}=require('./message-history.ts');
 const {createWorkshopReadPort}=require('./supabase-workshop-port.ts');
 
-test('preparación sin respuesta recupera control y conserva la intención para el reintento', async(t)=>{
+test('preparación sin respuesta recupera control y conserva los datos para el reintento', async(t)=>{
  t.mock.timers.enable({apis:['setTimeout']});
  const id='00000000-0000-4000-8000-000000000001',op='00000000-0000-4000-8000-000000000002';
  const scope={actorId:id,businessId:id,jobId:id};

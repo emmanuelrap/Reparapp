@@ -5,4 +5,4 @@ export function inviteLinkLifetimeCopy(platform:string){return platform==='web'?
 
 export function pendingTabWarning(platform:string){return platform==='web'?'No cierres esta pestaña: el intento local podría perderse.':'';}
 
-export const itemRecoveryWarning='No se pudo recuperar la captura. Podría haber un cambio pendiente; revisa los conceptos del trabajo antes de intentar otro y reintenta sin borrar la captura.';
+export const itemRecoveryWarning='No se pudo recuperar el borrador. Podría haber un cambio pendiente; revisa los conceptos del trabajo antes de intentar otro y reintenta sin borrar el borrador.';

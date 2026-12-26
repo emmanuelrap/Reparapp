@@ -83,7 +83,7 @@ export function itemTotals(items: JobItem[]) {
   return { services, materials, total: services + materials, pending };
 }
 export function itemErrorMessage(e: unknown) {
-  if (!(e instanceof ItemError)) return 'No se confirmó el guardado. Conserva la captura y reintenta.';
+  if (!(e instanceof ItemError)) return 'No se confirmó el guardado. Conserva el borrador y reintenta.';
   const labels: Record<string, string> = { name: 'nombre', description: 'descripción', note: 'nota', quantity: 'cantidad', quantity_milli: 'cantidad',
     unit: 'unidad', price: 'precio al cliente', cost: 'costo de compra', purchased_on: 'fecha de compra', warrantyMonths: 'duración de garantía',
     warranty_months: 'duración de garantía', warranty_coverage: 'cobertura', warranty_exclusions: 'exclusiones', store_name: 'tienda' };
@@ -91,9 +91,9 @@ export function itemErrorMessage(e: unknown) {
     VERSION_CONFLICT: 'Otro usuario modificó este servicio. Revisa los datos actuales antes de volver a guardar.', INVALID_TRANSITION: 'Un servicio realizado no puede volver a solicitado.',
     AUTH_REQUIRED: 'Inicia sesión para continuar.', SESSION_CHANGED:'La cuenta cambió durante la operación. Vuelve a la cuenta anterior y comprueba el resultado antes de reintentar.', ACCESS_DENIED: 'No tienes permiso para esta operación en el taller.',
     REFERENCE_UNAVAILABLE: 'El trabajo o la plantilla ya no están disponibles en este taller.', JOB_CLOSED: 'No puedes agregar conceptos a un trabajo entregado o cancelado.',
-    IDEMPOTENCY_CONFLICT: 'La intención guardada tiene otros datos. Conserva la captura y consulta al administrador.', LIMIT_REACHED: 'Se alcanzó el límite de registros de este recorrido.',
-    STORAGE_ERROR: 'No se pudo guardar o recuperar la captura local. Reintenta sin borrar los datos.',
-    SETUP_REQUIRED: 'Servicios e insumos aún no están habilitados. Conserva tu captura y contacta a soporte.',
-    INVALID_DATA: 'La respuesta no coincide con este trabajo. Conserva la intención y consulta al administrador.' };
-  return messages[e.code] ?? 'No se confirmó el guardado. Conserva la captura y reintenta.';
+    IDEMPOTENCY_CONFLICT: 'El guardado pendiente tiene otros datos. Conserva el borrador y consulta al administrador.', LIMIT_REACHED: 'Se alcanzó el límite de registros de este recorrido.',
+    STORAGE_ERROR: 'No se pudo guardar o recuperar el borrador. Reintenta sin borrar los datos.',
+    SETUP_REQUIRED: 'Servicios e insumos aún no están habilitados. Conserva tu borrador y contacta a soporte.',
+    INVALID_DATA: 'La respuesta no coincide con este trabajo. Conserva los datos y consulta al administrador.' };
+  return messages[e.code] ?? 'No se confirmó el guardado. Conserva el borrador y reintenta.';
 }

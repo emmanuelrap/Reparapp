@@ -6,7 +6,7 @@ import {followupReadError} from './followup-read-error';
 test('followup setup read is actionable without instructions or a presumed draft',()=>{
  const result=followupReadError(new WorkshopReadError('SETUP_REQUIRED'));
  assert.match(result,/no está disponible/);assert.match(result,/soporte/);
- assert.doesNotMatch(result,/SQL|captura|borrador|guardad/i);
+ assert.doesNotMatch(result,/SQL|borrador|borrador|guardad/i);
 });
 test('network, access and invalid data keep their distinct existing causes',()=>{
  for(const code of ['UNAVAILABLE','NO_ACCESS','INVALID_DATA'] as const){const e=new WorkshopReadError(code);assert.equal(followupReadError(e),workshopErrorMessage(e));}

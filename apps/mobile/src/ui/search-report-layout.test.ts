@@ -42,8 +42,8 @@ test('period fields share adaptive feedback while preserving validation and clea
 test('service catalog decisions identify capture and preserve mutation guards',()=>{
  const text=source('ServiceCatalogScreen.tsx');
  assert.match(text,/draft\?\.fields.name.trim\(\)\?<Text variant="titleSmall">\{draft.fields.name\}/);
- assert.match(text,/dialog==='archive'\?'Archivar servicio':dialog==='restore'\?'Reactivar servicio':dialog==='reload'\?'Usar datos actuales':'Descartar captura'/);
- assert.match(text,/dialog==='discard'\|\|dialog==='reload'\?'Conservar captura':'Volver sin cambios'/);
+ assert.match(text,/dialog==='archive'\?'Archivar servicio':dialog==='restore'\?'Reactivar servicio':dialog==='reload'\?'Usar datos actuales':'Descartar borrador'/);
+ assert.match(text,/dialog==='discard'\|\|dialog==='reload'\?'Conservar borrador':'Volver sin cambios'/);
  assert.match(text,/if\(copyActive\|\|saving.current\|\|!ready\|\|current.current\?\.pending\)return/);
 });
 

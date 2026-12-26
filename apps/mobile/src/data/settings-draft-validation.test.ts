@@ -86,7 +86,7 @@ test('queued settings replacement freezes both original and replacement',async()
 });
 
 test('a changed caller reference cannot authorize discarding another capture',async()=>{
- const f=fixture();const selected={...original,fields:{...original.fields,signature:'Primera'}},other={...original,fields:{...original.fields,signature:'Otra captura'}};
- await f.store.write(scope,other);const discard=f.store.discardIfUnchanged(scope,selected);selected.fields.signature='Otra captura';
+ const f=fixture();const selected={...original,fields:{...original.fields,signature:'Primera'}},other={...original,fields:{...original.fields,signature:'Otro borrador'}};
+ await f.store.write(scope,other);const discard=f.store.discardIfUnchanged(scope,selected);selected.fields.signature='Otro borrador';
  assert.equal(await discard,false);assert.deepEqual(await f.store.read(scope),other);
 });
