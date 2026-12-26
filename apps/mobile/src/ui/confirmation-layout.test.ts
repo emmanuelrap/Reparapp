@@ -44,7 +44,7 @@ test('confirmations name their effects without changing the existing request cal
   assert.match(source('./PaymentsPanel.tsx'), /dialog==='discard'\?'Descartar borrador':draft\?\.action==='void'\?'Anular registro':'Registrar pago'/);
   assert.match(source('./FollowupPanel.tsx'), /dialog==='confirm'\?selectedAction\?\.label\?\?'Guardar cambio':dialog==='reload'\?'Usar datos actuales':'Descartar borrador'/);
   assert.match(source('./FollowupPanel.tsx'), /editorDrafts.discardIfUnchanged\(scope,current.current!\)/);
-  assert.match(source('./FollowupPanel.tsx'), /Borrador descartada\. El estado y la fecha registrados no cambiaron\./);
+  assert.match(source('./FollowupPanel.tsx'), /Borrador descartado\. El estado y la fecha registrados no cambiaron\./);
   assert.match(source('./ServiceEditor.tsx'), /dialog==='perform'\?'Marcar realizado':dialog==='reload'\?'Usar datos actuales':'Descartar edición'/);
   for (const file of ['PaymentsPanel', 'FollowupPanel', 'ServiceEditor']) {
     assert.match(source(`./${file}.tsx`), /current.current\?\.pending/);

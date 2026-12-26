@@ -95,7 +95,7 @@ export function JobItemsPanel({ supplyService, reader, writer, drafts:store, ser
   const [purchaseOpen, setPurchaseOpen] = useState(false), [warrantyOpen, setWarrantyOpen] = useState(false);
   useEffect(() => {
     mounted.current = true; let active = true; setRestoreError(''); setReady(false);
-    void drafts.read(scope).then(value => { if (active) { current.current = value; setDraft(value); setReady(true); if (value) setNotice('Borrador recuperada de este dispositivo.'); if (refreshAfterRecovery.current) { refreshAfterRecovery.current = false; onSaved(); } } })
+    void drafts.read(scope).then(value => { if (active) { current.current = value; setDraft(value); setReady(true); if (value) setNotice('Borrador recuperado de este dispositivo.'); if (refreshAfterRecovery.current) { refreshAfterRecovery.current = false; onSaved(); } } })
       .catch(() => { if (active) setRestoreError(itemRecoveryWarning); });
     return () => { active = false; mounted.current = false; };
   }, [drafts, scope.actorId, scope.businessId, scope.jobId, restoreAttempt]);
@@ -225,7 +225,7 @@ export function JobItemsPanel({ supplyService, reader, writer, drafts:store, ser
         <ActionButton disabled={busy} onPress={() => {
           if (saving.current || current.current?.pending) return;
           saving.current = true; setBusy(true);
-          void drafts.discardIfUnchanged(scope,current.current!).then(removed => { if(mounted.current&&!removed){setDiscardOpen(false);setReady(false);setRestoreError('El borrador cambió en otra pantalla. No lo descartamos; vuelve a consultar.');return;}current.current = null; if (mounted.current) { setUnconfirmedDraft(null);setDraft(null); setDiscardOpen(false); setNotice('Borrador descartada. Los conceptos registrados no cambiaron.'); } })
+          void drafts.discardIfUnchanged(scope,current.current!).then(removed => { if(mounted.current&&!removed){setDiscardOpen(false);setReady(false);setRestoreError('El borrador cambió en otra pantalla. No lo descartamos; vuelve a consultar.');return;}current.current = null; if (mounted.current) { setUnconfirmedDraft(null);setDraft(null); setDiscardOpen(false); setNotice('Borrador descartado. Los conceptos registrados no cambiaron.'); } })
             .catch(e => { if (mounted.current) { setDiscardOpen(false); setError(itemErrorMessage(e)); } })
             .finally(() => { saving.current = false; if (mounted.current) setBusy(false); });
         }}>Descartar borrador</ActionButton></Dialog.Actions>

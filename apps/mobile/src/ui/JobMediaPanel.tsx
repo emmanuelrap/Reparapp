@@ -105,7 +105,7 @@ export function JobMediaPanel({ scope, service, runtime }: { scope: MediaScope; 
     try{
       if(!await editorDrafts.clear(scope,d)){if(active.current){setConfirmDiscard(false);setHydrated(false);setError('El borrador cambió. No se descartó; vuelve a consultar.');}return;}current.current=null;let previewReleased=true;try{await previewRelease.current?.();}catch{previewReleased=false;}finally{previewRelease.current=null;}
       if(active.current){setUnconfirmedDraft(null);setDraft(null);setPreview(null);setDraftError('');setConfirmDiscard(false);}
-      try{if(!previewReleased)throw Error('Preview release failed');await runtime.cleanup(scope,d);}catch{if(active.current)setNotice('Borrador descartada. No se pudo liberar su copia local; podría seguir ocupando espacio en este dispositivo.');}
+      try{if(!previewReleased)throw Error('Preview release failed');await runtime.cleanup(scope,d);}catch{if(active.current)setNotice('Borrador descartado. No se pudo liberar su copia local; podría seguir ocupando espacio en este dispositivo.');}
     }catch(e){if(active.current){setConfirmDiscard(false);setError(mediaMessage(e));}}
     finally{locked.current=false;if(active.current)setBusy('');}
   }
@@ -124,7 +124,7 @@ export function JobMediaPanel({ scope, service, runtime }: { scope: MediaScope; 
     {resource.data?.length===20&&!draft?<Text>Este trabajo alcanzó el límite de 20 adjuntos, incluidas cargas pendientes.</Text>:null}
     {busy?<><Text accessibilityLiveRegion="polite">{busy}{busy==='Preparando archivo'?` · ${Math.round(progress*100)}%`:''}</Text>{busy==='Preparando archivo'?<ProcessProgress progress={progress} label="Preparando archivo"/>:null}</>:null}
     {draft&&hydrated?<>
-      <StateLabel icon={draft.pending?'cloud-clock-outline':'content-save-outline'} label={draft.pending?'Carga pendiente de confirmar':'Borrador seleccionada'}/>
+      <StateLabel icon={draft.pending?'cloud-clock-outline':'content-save-outline'} label={draft.pending?'Carga pendiente de confirmar':'Borrador seleccionado'}/>
       {preview&&!preview.remote?<MediaPreview key={preview.uri} uri={preview.uri} kind={preview.kind}/>:null}
       <Text variant="labelLarge">Tipo de archivo</Text>
       <View style={styles.row}>{Object.entries(mediaCategories).filter(([key])=>key!=='vehicle'||draft.source.kind==='photo').map(([key,label])=><SelectionButton key={key} label={label} selected={draft.category===key} disabled={copyActive||!!busy||!!draft.pending} onPress={()=>edit({category:key as MediaCategory})} />)}</View>

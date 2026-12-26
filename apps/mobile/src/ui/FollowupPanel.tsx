@@ -17,7 +17,7 @@ import type { WorkshopReader } from '../data/workshop-read';
 import type { ItemScope } from '../data/job-item-drafts';
 import type { SupabaseFollowup, FollowupState } from '../data/job-followup';
 import type { FollowupDraftStore, FollowupDraft } from '../data/followup-drafts';
-import { ActionButton, DataState, statusLabels } from './components';
+import { ActionButton, DataState, JobStatusBadge, statusLabels } from './components';
 import { Section, styles } from './shared';
 import { followupActions, transitionAction, type FollowupAction } from '../domain/followup-actions';
 import { useRemoteResource, useRefreshOnFocus } from './useRemoteResource';
@@ -90,7 +90,7 @@ export function FollowupPanel({reader,writer,drafts,scope,timezone,jobVersion,jo
   <DataState loading={resource.loading} error={resource.error} onRetry={resource.retry}/>
   <AttentionReadState headingId={headingId} loading={!ready&&!restoreError} error={!conflictCopy&&restoreError==='El borrador cambió en otra pantalla. Tu edición no se guardó; copia lo que necesites antes de salir.'?'El borrador cambió en otra pantalla. Vuelve a consultar antes de continuar.':restoreError} onRetry={()=>setAttempt(n=>n+1)}/>
   {copyActive?<View style={styles.gap}><Text variant="titleMedium">Tu borrador sin guardar</Text><Text>Esta copia solo permanece en esta pantalla. Puedes seleccionar y copiar los datos antes de salir. Para continuar editando, descarta la copia cuando ya no la necesites.</Text><Text selectable style={longTextWrap}>{copyText}</Text><DiscardUnsavedCopyButton onDiscard={()=>setConflictCopy(null)} focusReturnId={headingId}/></View>:null}
-  {state?<><Text>Estado: {statusLabels[state.status]}</Text><Text>Entrega estimada: {state.planned_delivery_date??'Sin fecha estimada'}</Text>
+  {state?<><JobStatusBadge status={state.status} /><Text>Entrega estimada: {state.planned_delivery_date??'Sin fecha estimada'}</Text>
    {state.status==='delivered'?<Text>Entrega efectiva: {state.delivered_on??'Fecha pendiente de regularización'}</Text>:null}
   </>:null}
   {notice?<Text accessibilityLiveRegion="polite">{notice}</Text>:null}<DataState error={error}/>
@@ -113,7 +113,7 @@ export function FollowupPanel({reader,writer,drafts,scope,timezone,jobVersion,jo
    </>}
    {!draft.pending&&(!state||resource.loading||resource.error)?<Text>{resource.loading?'Espera a que termine la consulta para revisar el estado actual.':'Reintenta la consulta para revisar el estado actual antes de guardar.'}</Text>:null}
    <ActionButton mode="contained" loading={busy} disabled={copyActive||busy||!ready||!draft.pending&&!matchesCurrent(draft)} onPress={()=>draft.pending||draft.action==='set_estimate'||!selectedAction?.confirm?void save():confirm()}>{draft.pending?'Reintentar guardado':draft.action==='set_estimate'?'Guardar fecha':selectedAction?.label??'Guardar cambio'}</ActionButton>
-   {!draft.pending?<><ActionButton disabled={copyActive||busy||!ready||!state||resource.loading||!!resource.error} onPress={()=>setDialog('reload')}>Revisar con datos actuales</ActionButton><ActionButton disabled={copyActive||busy||!ready} onPress={()=>setDialog('discard')}>Descartar borrador</ActionButton></>:null}
+   {!draft.pending?<>{state&&(state.job_version!==draft.base.job_version||state.status!==draft.base.status)?<ActionButton disabled={copyActive||busy||!ready||resource.loading||!!resource.error} onPress={()=>setDialog('reload')}>Revisar con datos actuales</ActionButton>:null}<ActionButton disabled={copyActive||busy||!ready} onPress={()=>setDialog('discard')}>Cancelar</ActionButton></>:null}
   </>:null}
   <Portal><Dialog visible={dialog!==null&&(dialog!=='confirm'||!!draft&&(!!draft.pending||matchesCurrent(draft)))} dismissable={!busy} onDismiss={()=>setDialog(null)}>
    <Dialog.Title>{dialog==='confirm'?'Confirmar cambio de estado':dialog==='reload'?'Reemplazar borrador':'Descartar borrador'}</Dialog.Title>
@@ -121,7 +121,7 @@ export function FollowupPanel({reader,writer,drafts,scope,timezone,jobVersion,jo
    <Dialog.Actions><ActionButton disabled={busy} onPress={()=>setDialog(null)}>Conservar borrador</ActionButton><ActionButton disabled={busy} onPress={()=>{
     if(copyActive)return;if(dialog==='confirm'){void save();return;}if(saving.current||current.current?.pending)return;
     if(dialog==='reload'){const expected=current.current;if(!state||!expected)return;const next=makeDraft(expected.action,state,expected.status);saving.current=true;setBusy(true);setDialog(null);void editorDrafts.replaceIfUnchanged(scope,expected,next).then(replaced=>{if(!mounted.current)return;if(!replaced){current.current=null;setDraft(null);setReady(false);setRestoreError('El borrador cambió en otra pantalla. No lo reemplazamos; vuelve a consultar.');return;}current.current=next;setUnconfirmedDraft(null);setDraft(next);setFeedback(null);setError('');setNotice('Datos actuales cargados en el borrador.');}).catch(()=>{if(mounted.current){current.current=null;setDraft(null);setReady(false);setRestoreError('No se pudo confirmar el borrador. Vuelve a consultar.');}}).finally(()=>{saving.current=false;if(mounted.current)setBusy(false);});return;}
-    saving.current=true;setBusy(true);void editorDrafts.discardIfUnchanged(scope,current.current!).then(removed=>{if(mounted.current&&!removed){current.current=null;setDraft(null);setDialog(null);setReady(false);setRestoreError('El borrador cambió en otra pantalla. No lo descartamos; vuelve a consultar.');return;}if(mounted.current){current.current=null;setUnconfirmedDraft(null);setDraft(null);setDialog(null);setNotice('Borrador descartada. El estado y la fecha registrados no cambiaron.');}}).catch(()=>{if(mounted.current){setDialog(null);setError('No se pudo descartar el borrador.');}}).finally(()=>{saving.current=false;if(mounted.current)setBusy(false);});
+    saving.current=true;setBusy(true);void editorDrafts.discardIfUnchanged(scope,current.current!).then(removed=>{if(mounted.current&&!removed){current.current=null;setDraft(null);setDialog(null);setReady(false);setRestoreError('El borrador cambió en otra pantalla. No lo descartamos; vuelve a consultar.');return;}if(mounted.current){current.current=null;setUnconfirmedDraft(null);setDraft(null);setDialog(null);setNotice('Borrador descartado. El estado y la fecha registrados no cambiaron.');}}).catch(()=>{if(mounted.current){setDialog(null);setError('No se pudo descartar el borrador.');}}).finally(()=>{saving.current=false;if(mounted.current)setBusy(false);});
    }}>{dialog==='confirm'?selectedAction?.label??'Guardar cambio':dialog==='reload'?'Usar datos actuales':'Descartar borrador'}</ActionButton></Dialog.Actions>
   </Dialog></Portal>
  </Section>;
