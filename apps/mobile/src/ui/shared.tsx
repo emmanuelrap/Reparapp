@@ -31,18 +31,18 @@ export function Section({ title, children, headingId, tone = 'default' }: PropsW
   </Card.Content></Card>;
 }
 export function errorMessage(error: unknown): string {
-  if (!(error instanceof DomainError)) return 'No se pudo completar la operación. Conserva la captura y vuelve a intentar.';
+  if (!(error instanceof DomainError)) return 'No se pudo completar la operación. Conserva el borrador y vuelve a intentar.';
   const messages = {
     AUTH_REQUIRED: 'Inicia sesión para continuar.',
     SESSION_CHANGED: 'La cuenta cambió durante la operación. Vuelve a la cuenta anterior y comprueba el resultado antes de reintentar.',
     ACCESS_DENIED: 'Esta identidad no tiene acceso al negocio seleccionado.',
     VALIDATION_ERROR: 'Revisa los campos señalados antes de guardar.',
     REFERENCE_UNAVAILABLE: 'La ficha no está disponible. Elige una ficha de este negocio.',
-    IDEMPOTENCY_CONFLICT: 'La intención ya tiene otros datos. No se creó otro trabajo.',
-    DRAFT_CONFLICT: 'Hay otra captura pendiente. Vuelve a consultarla antes de continuar.',
+    IDEMPOTENCY_CONFLICT: 'Ese guardado ya tiene otros datos. No se creó otro trabajo.',
+    DRAFT_CONFLICT: 'Hay otro borrador pendiente. Vuelve a consultarlo antes de continuar.',
     STORAGE_ERROR: 'No se pudo leer o confirmar el almacenamiento local. No borres datos; vuelve a intentar.',
-    REMOTE_ERROR: 'No se confirmó el guardado. Conserva la captura y reintenta la misma recepción.',
-    OPERATION_UNAVAILABLE: 'La recepción no está disponible por configuración o permisos del servidor. Conserva la captura pendiente.',
+    REMOTE_ERROR: 'No se confirmó el guardado. Conserva el borrador y reintenta la misma recepción.',
+    OPERATION_UNAVAILABLE: 'La recepción no está disponible por configuración o permisos del servidor. Conserva el borrador pendiente.',
     CONFIGURATION_ERROR: 'Configuración inválida. Revisa el modo de datos y la plantilla de variables.',
   };
   return messages[error.code];

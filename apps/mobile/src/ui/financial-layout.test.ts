@@ -54,5 +54,5 @@ test('estimate preparation initializes selection once, not whenever it is hidden
 test('item capture announces discard only after local clear succeeds', () => {
  const text=source('./JobItemsPanel.tsx');
  assert.match(text, /drafts.discardIfUnchanged\(scope,current.current!\)/);
- assert.match(text, /Captura descartada\. Los conceptos registrados no cambiaron\./);
+ assert.match(text, /Borrador descartada\. Los conceptos registrados no cambiaron\./);
 });

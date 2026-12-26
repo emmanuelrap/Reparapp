@@ -28,11 +28,11 @@ test('determinate progress preserves real values and removes transition duration
 });
 test('standalone existing waits use the shared indicator with their original names', () => {
   for (const [file, label] of [
-    ['./AuthConfirmationScreen.tsx', 'Validando confirmación'], ['./ReceiveScreen.tsx', 'Recuperando captura local'],
+    ['./AuthConfirmationScreen.tsx', 'Validando confirmación'], ['./ReceiveScreen.tsx', 'Recuperando borrador'],
     ['./SupabaseAuthApp.tsx', 'Validando sesión'], ['./SupabaseAuthApp.tsx', 'Recuperando invitación'],
     ['../../App.tsx', 'Preparando datos ficticios'],
   ]) {
-    assert.ok(read(file).includes(`LoadingIndicator ${label === 'Recuperando captura local' ? 'style={{ flex: 1 }} ' : ''}label="${label}"`));
+    assert.ok(read(file).includes(`LoadingIndicator ${label === 'Recuperando borrador' ? 'style={{ flex: 1 }} ' : ''}label="${label}"`));
     assert.doesNotMatch(read(file), /<ActivityIndicator/);
   }
 });

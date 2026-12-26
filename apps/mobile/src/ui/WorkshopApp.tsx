@@ -129,7 +129,7 @@ function WorkshopAccessGate({ locations,subscriptions,trackingService,estimates,
     finally { logoutLock.current = false; setLeaving(false); }
   };
   const requestLogout=()=>{if(Platform.OS==='web')logoutOrigin.current=document.activeElement;if(hasSettingsCopies(settingsDrafts)||hasReceptionCopies(drafts)){setLogoutConfirmation(true);return;}void logout();};
-  const logoutDialog=<Portal><Dialog visible={logoutConfirmation} onDismiss={()=>setLogoutConfirmation(false)}><Dialog.Title>Hay una captura sin guardar</Dialog.Title><Dialog.Content><Text>La copia está solo en memoria y podría perderse al cerrar sesión. Vuelve al negocio correspondiente para revisarla o copiarla antes de salir.</Text></Dialog.Content><Dialog.Actions><ActionButton onPress={()=>setLogoutConfirmation(false)}>Conservar sesión</ActionButton><ActionButton onPress={()=>{setLogoutConfirmation(false);void logout();}}>Cerrar sesión de todos modos</ActionButton></Dialog.Actions></Dialog></Portal>;
+  const logoutDialog=<Portal><Dialog visible={logoutConfirmation} onDismiss={()=>setLogoutConfirmation(false)}><Dialog.Title>Hay un borrador sin guardar</Dialog.Title><Dialog.Content><Text>La copia está solo en memoria y podría perderse al cerrar sesión. Vuelve al negocio correspondiente para revisarla o copiarla antes de salir.</Text></Dialog.Content><Dialog.Actions><ActionButton onPress={()=>setLogoutConfirmation(false)}>Conservar sesión</ActionButton><ActionButton onPress={()=>{setLogoutConfirmation(false);void logout();}}>Cerrar sesión de todos modos</ActionButton></Dialog.Actions></Dialog></Portal>;
   const resetAccess = () => { setSelected(null); resource.retry(); };
   const account = resource.loading ? undefined : resource.data;
   const workshop = account?.workshops.length === 1 ? account.workshops[0] : account?.workshops.find(w => w.id === selected);
@@ -242,7 +242,7 @@ function RealHomeScreen({ navigation }: NativeStackScreenProps<Routes, 'Home'>) 
         <DataState loading={resource.loading && !data} error={resource.error} onRetry={refresh} />
         {data ? <>
           {resource.error ? <Text>Datos de la última consulta. Actualiza para obtener información vigente.</Text> : null}
-          <SectionHeading title="Por atender" subtitle={data.priority_count ? data.priority_count + (data.priority_count === 1 ? ' trabajo · Página ' : ' trabajos · Página ') + cursors.length : undefined} />
+          <SectionHeading title="Por atender" subtitle={data.priority_count ? data.priority_count + (data.priority_count === 1 ? ' trabajo' : ' trabajos') + (cursors.length > 1 ? ' · Página ' + cursors.length : '') : undefined} />
         </> : null}
       </View>}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
@@ -305,7 +305,7 @@ function RealJobsList({ navigation, route }: NativeStackScreenProps<Routes, 'Job
       ListHeaderComponent={<View style={homeJobsVisual.dashboard}>
         <PhotoQueryState error={covers.error} loading={covers.loading} onRetry={covers.retry} headingId={headingId}/>
         <WorkMasthead label={workshop.name}><WorkshopMenu title="Trabajos" prominent headingId={headingId}
-          subtitle={(route.params?.status ? statusLabels[route.params.status] : 'Todos los estados') + ' · Página ' + cursors.length}
+          subtitle={(route.params?.status ? statusLabels[route.params.status] : 'Todos los estados') + (cursors.length > 1 ? ' · Página ' + cursors.length : '')}
           onLocations={()=>navigation.navigate('Locations')} onSubscription={()=>navigation.navigate('Subscription')} onTeam={()=>navigation.navigate('Team')} onSettings={()=>navigation.navigate('Settings')} onCustomers={()=>navigation.navigate('Customers')} onCatalog={() => navigation.navigate('Catalog')} onSupplies={kind=>navigation.navigate('Supplies',{kind})} />
           <ActionButton mode="contained" icon="plus" onPress={() => navigation.navigate('Receive')}>Nuevo trabajo</ActionButton>
         </WorkMasthead>

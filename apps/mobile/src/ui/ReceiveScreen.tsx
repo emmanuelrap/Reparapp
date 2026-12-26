@@ -102,14 +102,14 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
         business_id: session.business_id, operation_key: uuid(), fields: {...emptyFields(),assetKind:preset.assetKind,serialNumber:''}, pending_request: null };
       conflicted.current = false;latest.current = value;
       setDraft(value);setError('');setLoadingDraft(false);
-      setDraftStatus(stored ? 'Captura local recuperada.' : 'Nueva captura.');
+      setDraftStatus(stored ? 'Borrador local recuperada.' : 'Nueva borrador.');
     }).catch(e => { if (active) {const held=readReceptionCopy(drafts,session);if(held)setConflictCopy(existing=>existing??held);setLoadError(errorMessage(e));setLoadingDraft(false);} });
     return () => { active = false; };
   }, [editorDrafts, session, uuid, attempt]);
 
   const persist = async (value: Draft) => {
     try { await editorDrafts.write(session, value); forgetReceptionCopy(drafts,session,value.fields);if (mounted.current && latest.current === value) {setDraftStatus(draftSavedCopy(Platform.OS));setError(previous=>previous===errorMessage(new DomainError('STORAGE_ERROR'))?'':previous);} }
-    catch (e) { if(e instanceof DomainError&&e.code==='DRAFT_CONFLICT'){conflicted.current=true;if(mounted.current){const fields=(latest.current??value).fields;setConflictCopy(existing=>existing??fields);setLoadError('La captura cambió en otra pantalla. Tu edición no se guardó; copia lo que necesites antes de salir.');}}if (mounted.current && latest.current === value) setDraftStatus('Captura aún no confirmada en almacenamiento local.'); throw e; }
+    catch (e) { if(e instanceof DomainError&&e.code==='DRAFT_CONFLICT'){conflicted.current=true;if(mounted.current){const fields=(latest.current??value).fields;setConflictCopy(existing=>existing??fields);setLoadError('El borrador cambió en otra pantalla. Tu edición no se guardó; copia lo que necesites antes de salir.');}}if (mounted.current && latest.current === value) setDraftStatus('Borrador aún no confirmada en almacenamiento local.'); throw e; }
   };
   useEffect(() => {
     if (!draft || completed.current || busy || loadError || conflicted.current || conflictCopy) return;
@@ -167,10 +167,10 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
     rememberReceptionCopy(drafts,session,next);latest.current = next; setDraft(next);
   }, [draft, repository, session, effectiveCustomerId, lookup?.vehicles.loading, lookup?.vehicles.error, lookup?.vehicles.customerId, busy, conflictCopy]);
 
-  const unsavedCopy=conflictCopy?<View style={styles.gap}><Text variant="titleMedium">Tu captura sin guardar</Text>
+  const unsavedCopy=conflictCopy?<View style={styles.gap}><Text variant="titleMedium">Tu borrador sin guardar</Text>
     <Text>Esta copia no se aplicó al formulario ni se guardó. Permanece solo en la memoria de la app y puede perderse al cerrarla. Puedes seleccionar y copiar los datos. Para seguir editando, descarta la copia cuando ya no la necesites.</Text>
     <Text selectable style={longTextWrap}>{receptionConflictText(conflictCopy)}</Text></View>:null;
-  const discardCopy=()=>{if(conflictCopy)forgetReceptionCopy(drafts,session,conflictCopy);const next=readReceptionCopy(drafts,session);setConflictCopy(next);if(!next)setError(previous=>previous==='Antes de guardar, copia los datos que necesites y descarta la copia sin guardar.'||previous==='Antes de descartar la captura, copia los datos que necesites y descarta la copia sin guardar.'?'':previous);};
+  const discardCopy=()=>{if(conflictCopy)forgetReceptionCopy(drafts,session,conflictCopy);const next=readReceptionCopy(drafts,session);setConflictCopy(next);if(!next)setError(previous=>previous==='Antes de guardar, copia los datos que necesites y descarta la copia sin guardar.'||previous==='Antes de descartar el borrador, copia los datos que necesites y descarta la copia sin guardar.'?'':previous);};
   const copyExitDialog=<Portal><Dialog visible={copyExitAction!==null} focusReturnId={headingId} dismissable={!busy} onDismiss={()=>{if(!busy)setCopyExitAction(null);}}>
     <Dialog.Title>Salir sin guardar la copia</Dialog.Title>
     <Dialog.Content><Text>La copia solo permanece en esta pantalla y se perderá al salir. Puedes quedarte para copiar sus datos.</Text></Dialog.Content>
@@ -181,9 +181,9 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
     }}>Salir y perder copia</Button></Dialog.Actions>
   </Dialog></Portal>;
   if (loadError) return <SafeAreaView style={{ flex: 1, padding: 24 }} edges={['bottom']}>
-    <ScrollView contentContainerStyle={styles.gap}><Text variant="titleLarge" accessibilityRole="header" nativeID={headingId} {...(Platform.OS==='web'?{tabIndex:-1}:{})}>Recibir {assetLabels[preset.assetKind].toLowerCase()}</Text><Text accessibilityRole="alert" accessibilityLabel={loadError} nativeID={loadErrorId} {...(Platform.OS==='web'?{tabIndex:-1}:{})}>{loadError}</Text>{unsavedCopy}{unsavedCopy?<DiscardUnsavedCopyButton onDiscard={discardCopy} focusReturnId={headingId}/>:null}<Button onPress={retryDraft}>Reintentar lectura de captura</Button></ScrollView>{copyExitDialog}
+    <ScrollView contentContainerStyle={styles.gap}><Text variant="titleLarge" accessibilityRole="header" nativeID={headingId} {...(Platform.OS==='web'?{tabIndex:-1}:{})}>Recibir {assetLabels[preset.assetKind].toLowerCase()}</Text><Text accessibilityRole="alert" accessibilityLabel={loadError} nativeID={loadErrorId} {...(Platform.OS==='web'?{tabIndex:-1}:{})}>{loadError}</Text>{unsavedCopy}{unsavedCopy?<DiscardUnsavedCopyButton onDiscard={discardCopy} focusReturnId={headingId}/>:null}<Button onPress={retryDraft}>Reintentar lectura del borrador</Button></ScrollView>{copyExitDialog}
   </SafeAreaView>;
-  if (!draft||loadingDraft) return <><LoadingIndicator style={{ flex: 1 }} label="Recuperando captura local" />{copyExitDialog}</>;
+  if (!draft||loadingDraft) return <><LoadingIndicator style={{ flex: 1 }} label="Recuperando borrador" />{copyExitDialog}</>;
 
   const locked = busy || Boolean(draft.pending_request) || Boolean(conflictCopy);
   const itemLabel=assetLabels[draft.fields.assetKind??'vehicle'];
@@ -198,7 +198,7 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
     } else if (key === 'vehicleId') autoForCustomer.current = null;
     const next = { ...draft, fields };
     rememberReceptionCopy(drafts,session,next);latest.current = next; setDraft(next); setError(''); setInvalidField('');
-    setDraftStatus('Conservando captura local…');
+    setDraftStatus('Conservando borrador…');
   };
   const fieldError = (field: string, message: string) => invalidField === field ?
     <HelperText type="error" visible accessibilityRole="alert" accessibilityLiveRegion="polite">{message}</HelperText> : null;
@@ -216,10 +216,10 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
       const result = await repository.receive(session, request);
       // A prior identity/context must not clear a capture or navigate a replacement screen.
       if (!mounted.current) return;
-      try { if(!await editorDrafts.clear(session,pending)){conflicted.current=true;setLoadError('El trabajo se guardó, pero la captura local cambió. Vuelve a consultar.');return;} }
+      try { if(!await editorDrafts.clear(session,pending)){conflicted.current=true;setLoadError('El trabajo se guardó, pero el borrador cambió. Vuelve a consultar.');return;} }
       catch {
         // Keep the frozen intent; a later retry recovers the already stored job.
-        setError('El trabajo se guardó, pero no se pudo retirar la captura. Reintenta para recuperar el mismo trabajo.');
+        setError('El trabajo se guardó, pero no se pudo retirar el borrador. Reintenta para recuperar el mismo trabajo.');
         return;
       }
       if (!mounted.current) return;
@@ -232,7 +232,7 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
       const field = !uncertain && e instanceof DomainError && e.code === 'VALIDATION_ERROR' ? e.field ?? '' : '';
       const serviceIndex = /^requested_services\.(\d+)(?:\.|$)/.exec(field)?.[1];
       const displayed = ['customer.id','customer.name','customer.phone','customer.address','customer.internal_note','vehicle.id','vehicle.description','vehicle.brand','vehicle.model','vehicle.plate','vehicle.serial_number','intake_reason','internal_note','requested_services'].includes(field) || (serviceIndex!==undefined && Number(serviceIndex)<(draft.fields.requestedServices?.length??0));
-      if (uncertain) setError('No se pudo confirmar el intento anterior. Conserva la captura y contacta a soporte antes de crear otro trabajo.');
+      if (uncertain) setError('No se pudo confirmar el intento anterior. Conserva el borrador y contacta a soporte antes de crear otro trabajo.');
       else setError(displayed ? '' : errorMessage(e));
       if (!uncertain && e instanceof DomainError && e.code === 'VALIDATION_ERROR') {
         setInvalidField(e.field ?? '');
@@ -241,7 +241,7 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
       }
       if (!uncertain && e instanceof DomainError && (e.code === 'VALIDATION_ERROR' || e.code === 'REFERENCE_UNAVAILABLE')) {
         // Definite rejection has no effect; permit correction without changing intention.
-        if(prepared){const frozen=latest.current!;try{const editable=await editorDrafts.releasePending(session,frozen.operation_key);if(!mounted.current||latest.current!==frozen)return;if(!editable){conflicted.current=true;setLoadError('La captura cambió. Vuelve a consultar antes de continuar.');return;}latest.current=editable;setDraft(editable);}catch{conflicted.current=true;setLoadError('No se pudo confirmar la captura local. Vuelve a consultar.');return;}}
+        if(prepared){const frozen=latest.current!;try{const editable=await editorDrafts.releasePending(session,frozen.operation_key);if(!mounted.current||latest.current!==frozen)return;if(!editable){conflicted.current=true;setLoadError('El borrador cambió. Vuelve a consultar antes de continuar.');return;}latest.current=editable;setDraft(editable);}catch{conflicted.current=true;setLoadError('No se pudo confirmar el borrador. Vuelve a consultar.');return;}}
       }
     } finally { saving.current = false; if (mounted.current) setBusy(false); }
   };
@@ -250,11 +250,11 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
   const selectedVehicle = repository.vehicles(session, '', effectiveCustomerId).find(v => v.id === draft.fields.vehicleId);
   const discard = async () => {
     if (saving.current || latest.current?.pending_request) return;
-    if (conflictCopy) { setDialog(null); warnCopyAction('Antes de descartar la captura, copia los datos que necesites y descarta la copia sin guardar.'); return; }
+    if (conflictCopy) { setDialog(null); warnCopyAction('Antes de descartar el borrador, copia los datos que necesites y descarta la copia sin guardar.'); return; }
     // Block the debounce/background writer before clearing; its queue drains first.
     saving.current = true; setBusy(true);
     try {
-      const expected=latest.current;if(!expected||!await editorDrafts.clear(session,expected)){conflicted.current=true;setDialog(null);setLoadError('La captura cambió. No se descartó; vuelve a consultar.');return;}
+      const expected=latest.current;if(!expected||!await editorDrafts.clear(session,expected)){conflicted.current=true;setDialog(null);setLoadError('El borrador cambió. No se descartó; vuelve a consultar.');return;}
       forgetReceptionCopy(drafts,session,expected.fields);completed.current = true; setDialog(null); navigation.goBack();
     } catch (e) { setError(errorMessage(e)); setDialog(null); }
     finally { saving.current = false; setBusy(false); }
@@ -269,7 +269,7 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
         <Text variant="bodySmall" accessibilityLiveRegion="polite">{draft.pending_request?'':draftStatus}</Text>
         <View nativeID={copyWarningId} accessibilityLabel={error||undefined} {...(Platform.OS==='web'?{tabIndex:-1}:{})}><DataState error={error}/></View>
         {unsavedCopy?<View style={styles.gap}>{unsavedCopy}<DiscardUnsavedCopyButton onDiscard={discardCopy} focusReturnId={headingId}/></View>:null}
-        {draft.pending_request ? <><Text>Hay una intención pendiente. Los datos están bloqueados para reintentar sin duplicar el trabajo.</Text><PendingTabWarning/></> : null}
+        {draft.pending_request ? <><Text>Hay un guardado pendiente. Los datos están bloqueados para reintentar sin duplicar el trabajo.</Text><PendingTabWarning/></> : null}
         <WorkSurface style={styles.gap}>
         <FormStep number={1} title="Cliente" />
         <View style={[styles.row, receptionVisual.segment, { borderColor: theme.colors.outlineVariant }]}>
@@ -281,12 +281,12 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
         {draft.fields.customerMode === 'existing' ? <>
           <SearchInput value={customerSearch} onChangeText={setCustomerSearch} placeholder="Nombre o teléfono"
             accessibilityLabel="Buscar cliente guardado" editable={!locked} />
-          <Text variant="bodyLarge">{selectedCustomer ? 'Seleccionado: ' + selectedCustomer.name + ' · Ficha ' + shortId(selectedCustomer.id) : draft.fields.customerId ? 'Ficha seleccionada: ' + shortId(draft.fields.customerId) + ' (no disponible en esta lista)' : 'Selecciona una ficha'}</Text>
+          <Text variant="bodyLarge">{selectedCustomer ? 'Seleccionado: ' + selectedCustomer.name : draft.fields.customerId ? 'Ficha seleccionada: ' + shortId(draft.fields.customerId) + ' (no disponible en esta lista)' : 'Selecciona una ficha'}</Text>
           {fieldError('customer.id', 'Selecciona un cliente guardado.')}
           {lookup ? <DataState loading={lookup.customers.loading} error={lookup.customers.error} onRetry={lookup.customers.retry} /> : null}
           {lookup?.customers.truncated ? <Text variant="bodySmall">Primeras 50 coincidencias. Escribe más datos para precisar la búsqueda.</Text> : null}
           <View role="radiogroup" accessibilityLabel="Cliente guardado">{(!lookup || (!lookup.customers.loading && !lookup.customers.error)) && repository.customers(session, customerSearch).map(c => <View key={c.id}>
-            <RadioItem label={c.name + ' · Ficha ' + shortId(c.id)} value={c.id} disabled={locked}
+            <RadioItem label={c.name} value={c.id} disabled={locked}
               status={draft.fields.customerId === c.id ? 'checked' : 'unchecked'} onPress={() => update('customerId', c.id)} />
             <Text variant="bodySmall">{c.phone || 'Sin teléfono'}{c.internal_note ? ' · ' + c.internal_note : ''}</Text>
           </View>)}</View>
@@ -352,20 +352,20 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
           <Button mode="contained" icon="content-save-outline" onPress={() => void save()} loading={busy} disabled={busy} contentStyle={styles.button}>
             {draft.pending_request ? 'Reintentar la misma recepción' : 'Guardar trabajo'}
           </Button>
-          <View style={styles.row}><Button disabled={busy} contentStyle={styles.button} onPress={() => navigation.goBack()}>Volver y conservar captura</Button>
+          <View style={styles.row}><Button disabled={busy} contentStyle={styles.button} onPress={() => navigation.goBack()}>Volver y conservar borrador</Button>
           {!draft.pending_request ? <Button disabled={busy} contentStyle={styles.button}
-            onPress={() => conflictCopy ? warnCopyAction('Antes de descartar la captura, copia los datos que necesites y descarta la copia sin guardar.') : setDialog('discard')}>Descartar captura</Button> : null}</View>
+            onPress={() => conflictCopy ? warnCopyAction('Antes de descartar el borrador, copia los datos que necesites y descarta la copia sin guardar.') : setDialog('discard')}>Descartar borrador</Button> : null}</View>
         </WorkFormActions>
       </ScrollView>
     </KeyboardAvoidingView>
     <Portal>
       {dialog ? <Dialog visible dismissable={!busy} onDismiss={() => setDialog(null)}>
-        <Dialog.Title>{dialog === 'discard' ? 'Descartar captura' : dialog === 'saving' ? 'Guardando' : 'Captura no conservada'}</Dialog.Title>
+        <Dialog.Title>{dialog === 'discard' ? 'Descartar borrador' : dialog === 'saving' ? 'Guardando' : 'Borrador no conservada'}</Dialog.Title>
         <Dialog.Content><Text>{dialog === 'discard' ? 'No se ha recibido este trabajo. ¿Quieres borrar solo este borrador?' :
-          dialog === 'saving' ? 'Espera a que se confirme la recepción. Tu captura se conserva para reintentar.' : 'No salimos para evitar perder tus datos. Reintenta el guardado local.'}</Text></Dialog.Content>
+          dialog === 'saving' ? 'Espera a que se confirme la recepción. Tu borrador se conserva para reintentar.' : 'No salimos para evitar perder tus datos. Reintenta el guardado local.'}</Text></Dialog.Content>
         <Dialog.Actions>
-          <Button disabled={busy} onPress={() => setDialog(null)}>{dialog === 'discard' ? 'Conservar captura' : 'Entendido'}</Button>
-          {dialog === 'discard' ? <Button disabled={busy} loading={busy} textColor={theme.colors.error} onPress={() => void discard()}>Descartar captura</Button> : null}
+          <Button disabled={busy} onPress={() => setDialog(null)}>{dialog === 'discard' ? 'Conservar borrador' : 'Entendido'}</Button>
+          {dialog === 'discard' ? <Button disabled={busy} loading={busy} textColor={theme.colors.error} onPress={() => void discard()}>Descartar borrador</Button> : null}
         </Dialog.Actions>
       </Dialog> : null}
     </Portal>

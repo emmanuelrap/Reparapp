@@ -20,7 +20,7 @@ test('settings route and editor share stable, distinct focus headings',()=>{
 
 test('settings discard requires an explicit decision and cannot erase a pending operation',()=>{
  const text=source();
- assert.match(text,/onPress=\{\(\)=>setDiscardOpen\(true\)\}>Descartar captura/);
+ assert.match(text,/onPress=\{\(\)=>setDiscardOpen\(true\)\}>Descartar borrador/);
  assert.match(text,/if\(copyActive\|\|!ready\|\|lock.current\|\|!draft\|\|draft.pending\)return/);
  assert.match(text,/Dialog visible=\{discardOpen\} focusReturnId=\{focusReturnId\} dismissable=\{!busy\}/);
  assert.match(text,/onPress=\{\(\)=>setDiscardOpen\(false\)\}>Conservar edición/);

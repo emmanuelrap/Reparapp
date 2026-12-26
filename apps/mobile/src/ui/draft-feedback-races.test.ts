@@ -41,7 +41,7 @@ test('estimate capture does not assert an unconfirmed save',()=>{
  const s=readFileSync(new URL('./JobEstimatesPanel.tsx',import.meta.url),'utf8');
  assert.doesNotMatch(s,/Borrador guardado en este dispositivo\. Ocultar/);
  assert.match(s,/Si no se puede guardar en este dispositivo, verás un aviso/);
- assert.match(s,/No se pudo guardar la captura en este dispositivo/);
+ assert.match(s,/No se pudo guardar el borrador en este dispositivo/);
 });
 test('adding an item protects an unconfirmed copy after recovery changes the current capture',()=>{
  const source=readFileSync(new URL('./JobItemsPanel.tsx',import.meta.url),'utf8');

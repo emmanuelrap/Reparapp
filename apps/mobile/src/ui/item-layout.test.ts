@@ -54,8 +54,8 @@ test('concept disclosure headings wrap and local discard retains serial cleanup'
   assert.match(text, /visible=\{discardOpen\} focusReturnId=\{summaryHeadingId\} dismissable=\{!busy\}/);
   assert.match(text, /if \(saving.current \|\| current.current\?\.pending\) return/);
   assert.match(text, /saving.current = true; setBusy\(true\)/);
-  assert.match(text, />Conservar captura<\/ActionButton>/);
-  assert.match(text, />Descartar captura<\/ActionButton>/);
+  assert.match(text, />Conservar borrador<\/ActionButton>/);
+  assert.match(text, />Descartar borrador<\/ActionButton>/);
 });
 
 test('discarding a temporary concept points to a persistent locally identified section', () => {

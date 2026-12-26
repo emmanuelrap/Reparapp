@@ -5,7 +5,7 @@ import type {KeyValueStorage} from './storage';
 const actor='00000000-0000-4000-8000-000000000011',biz='00000000-0000-4000-8000-000000000001',job='00000000-0000-4000-8000-000000000002',event='00000000-0000-4000-8000-000000000003',op='00000000-0000-4000-8000-000000000004';
 const scope={actorId:actor,businessId:biz,jobId:job};
 const notice=decodeCompletionNotice({event_id:event,business_id:biz,job_id:job,job_version:3,created_by:actor,created_at:'2026-10-06T12:00:00Z',snapshot:{customer_name:'Cliente',phone:null,vehicle_description:'Versa',workshop_name:'Taller',settings:defaultSettings()},snapshot_mode:'at_completion',handling:null,handled_by:null,handled_at:null},biz,job);
-const before:MessageDraft={phone:'3111234567',text:'Mi captura',template:'progress',includeSummary:true,lastAttempt:null};
+const before:MessageDraft={phone:'3111234567',text:'Mi borrador',template:'progress',includeSummary:true,lastAttempt:null};
 function storage(){const cells=new Map<string,string>();return {cells,getItem:async(k:string)=>cells.get(k)??null,setItem:async(k:string,v:string)=>{cells.set(k,v);},removeItem:async(k:string)=>{cells.delete(k);}};}
 test('empty corrupt acknowledgement cannot be replaced or discarded as absent',async()=>{
  const local=storage(),key=`completion-action-v1:${actor}:${biz}:${job}`,drafts=new MessageDrafts(local);local.cells.set(key,'');let calls=0;

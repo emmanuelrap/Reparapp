@@ -37,7 +37,7 @@ test('queued estimate intention captures the original request',async()=>{let val
 test('absent estimate data does not invoke removal',async()=>{let removes=0;const journal=new EstimateJournal({getItem:async()=>null,setItem:async()=>{},removeItem:async()=>{removes++;}});await journal.clear(scope,id);await journal.clearServices(scope);assert.equal(removes,0);});
 test('planned-service capture preserves incomplete fields across reconstruction and freezes once sent',async()=>{
  const values=new Map<string,string>(),storage={getItem:async(k:string)=>values.get(k)??null,setItem:async(k:string,v:string)=>{values.set(k,v);},removeItem:async(k:string)=>{values.delete(k);}};const journal=new EstimateJournal(storage);
- const fields=[{...newRequestedService(item),name:'Reparación en captura',price:'1.'}];await journal.saveServices(scope,fields);assert.deepEqual(await new EstimateJournal(storage).readServices(scope),fields);assert.deepEqual(await journal.readServices({...scope,jobId:item}),[]);
+ const fields=[{...newRequestedService(item),name:'Reparación en borrador',price:'1.'}];await journal.saveServices(scope,fields);assert.deepEqual(await new EstimateJournal(storage).readServices(scope),fields);assert.deepEqual(await journal.readServices({...scope,jobId:item}),[]);
  await journal.save(scope,request);await assert.rejects(journal.saveServices(scope,[]),{code:'STORAGE_ERROR'});await journal.clearServices(scope);await journal.clear(scope,id);assert.deepEqual(await journal.readServices(scope),[]);
 });
 test('planned services are canonical, bounded and response must match exact count/version',async()=>{

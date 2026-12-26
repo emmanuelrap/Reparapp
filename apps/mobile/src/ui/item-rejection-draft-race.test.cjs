@@ -14,6 +14,6 @@ async function run(edit){
  const running=fn();await new Promise(resolve=>setImmediate(resolve));if(edit)current.current={...current.current,fields:{...current.current.fields,name:'edited'}};rejectWrite(Error('storage'));await running;return errors;
 }
 test('late draft write failure belongs only to the capture that produced it',async()=>{
- assert.equal((await run(false)).at(-1),'No se pudo confirmar la captura. Vuelve a consultar.');
+ assert.equal((await run(false)).at(-1),'No se pudo confirmar el borrador. Vuelve a consultar.');
  assert.equal((await run(true)).at(-1),'validation');
 });

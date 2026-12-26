@@ -16,7 +16,7 @@ test('corrupted empty dispatch prevents preparation and external effects',async(
 });
 test('message comparison keeps the requested base while storage is pending',async()=>{
  let raw=JSON.stringify({phone:'',text:'Original',template:'received',includeSummary:false,lastAttempt:null}),resume,started,writes=0;
- const waiting=new Promise(r=>{started=r}),gate=new Promise(r=>{resume=r});const storage={async getItem(){started();await gate;return raw},async setItem(_key,value){writes++;raw=value},async removeItem(){raw=null}},store=new MessageDrafts(storage),expected=JSON.parse(raw),next={...expected,text:'Texto de la primera captura'};
+ const waiting=new Promise(r=>{started=r}),gate=new Promise(r=>{resume=r});const storage={async getItem(){started();await gate;return raw},async setItem(_key,value){writes++;raw=value},async removeItem(){raw=null}},store=new MessageDrafts(storage),expected=JSON.parse(raw),next={...expected,text:'Texto de la primera borrador'};
  const pending=store.replaceIfUnchanged(scope,expected,next);await waiting;raw=JSON.stringify({...expected,text:'Cambio posterior'});expected.text='Cambio posterior';resume();assert.equal(await pending,false);assert.equal(JSON.parse(raw).text,'Cambio posterior');assert.equal(writes,0);
 });
 test('message editor does not retain mutable caller objects as its confirmed base',async()=>{

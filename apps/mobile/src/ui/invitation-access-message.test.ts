@@ -7,7 +7,7 @@ test('invitation identity mismatch gives contextual feedback without changing ow
 });
 test('post-submission session change advises preserving the team or invitation intent',()=>{
  const error=new ItemError('SESSION_CHANGED');
- for(const message of [workerInvitationError(error),workerTeamError(error)]){assert.match(message,/sesión cambió/i);assert.match(message,/conserva la intención/i);assert.doesNotMatch(message,/solo un propietario/i);}
+ for(const message of [workerInvitationError(error),workerTeamError(error)]){assert.match(message,/sesión cambió/i);assert.match(message,/conserva los datos/i);assert.doesNotMatch(message,/solo un propietario/i);}
 });
 test('accepted invitation focus waits for the visible confirmation',()=>{
  const screen=readFileSync(new URL('./WorkerInvitationScreen.tsx',import.meta.url),'utf8');

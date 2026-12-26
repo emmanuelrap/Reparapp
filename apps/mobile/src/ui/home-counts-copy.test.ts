@@ -19,6 +19,6 @@ for(const count of [0,1,2,23]){
   });
   test('Home priority subtitle preserves count/page with agreement for '+count,()=>{
     const data=Object.freeze({priority_count:count});
-    for(const page of [1,3])assert.equal(priority(data,Array(page).fill(null)),count===0?undefined:count+(count===1?' trabajo · Página ':' trabajos · Página ')+page);
+    for(const page of [1,3])assert.equal(priority(data,Array(page).fill(null)),count===0?undefined:count+(count===1?' trabajo':' trabajos')+(page>1?' · Página '+page:''));
   });
 }

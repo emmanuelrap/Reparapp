@@ -6,5 +6,5 @@ export function itemEditConflictText(fields:ServiceEditFields|MaterialEditFields
  return values.filter(([,v])=>!!v).map(([k,v])=>k+': '+v).join('\n');
 }
 export function ItemEditConflictCopy({fields,kind,onClose,focusReturnId}:{fields:ServiceEditFields|MaterialEditFields;kind:'service'|'material';onClose:()=>void;focusReturnId:string}){
- return <View style={styles.gap}><Text variant="titleMedium">Tu captura sin guardar</Text><Text>Esta copia solo permanece en esta pantalla. Puedes seleccionar y copiar los datos antes de salir. Para seguir editando, descarta la copia cuando ya no la necesites.</Text><Text selectable style={longTextWrap}>{itemEditConflictText(fields,kind)}</Text><DiscardUnsavedCopyButton onDiscard={onClose} focusReturnId={focusReturnId}/></View>;
+ return <View style={styles.gap}><Text variant="titleMedium">Tu borrador sin guardar</Text><Text>Esta copia solo permanece en esta pantalla. Puedes seleccionar y copiar los datos antes de salir. Para seguir editando, descarta la copia cuando ya no la necesites.</Text><Text selectable style={longTextWrap}>{itemEditConflictText(fields,kind)}</Text><DiscardUnsavedCopyButton onDiscard={onClose} focusReturnId={focusReturnId}/></View>;
 }

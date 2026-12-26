@@ -42,4 +42,4 @@ export function decodeMessagePage(value:unknown,businessId:string,jobId:string){
  if(new Set(items.map(i=>i.id)).size!==items.length||next&&(items.length!==20||next.id!==items.at(-1)?.id||next.at!==items.at(-1)?.created_at))throw new ItemError('INVALID_DATA');
  return {items,next_cursor:next};
 }
-export function messageHistoryError(e:unknown){return e instanceof ItemError&&e.code==='SETUP_REQUIRED'?'El historial compartido aún no está habilitado. Conserva tu captura.':e instanceof ItemError&&e.code==='ACCESS_DENIED'?'Tu acceso cambió. Actualiza tus accesos antes de continuar.':'No se pudo consultar o registrar la preparación. Conserva tu captura y reintenta.';}
+export function messageHistoryError(e:unknown){return e instanceof ItemError&&e.code==='SETUP_REQUIRED'?'El historial compartido aún no está habilitado. Conserva tu borrador.':e instanceof ItemError&&e.code==='ACCESS_DENIED'?'Tu acceso cambió. Actualiza tus accesos antes de continuar.':'No se pudo consultar o registrar la preparación. Conserva tu borrador y reintenta.';}

@@ -10,7 +10,7 @@ test('switching invitation account suppresses duplicate signouts and allows retr
  let rejectFirst,calls=0,error='',switching=false,saves=0;
  const deferred=new Promise((_,reject)=>{rejectFirst=reject;});
  const run=new Function('lock','autosave','setBusy','setSwitching','setError','draft','drafts','person','preview','setDraftError','workerInvitationError','signOut','alive',text.slice(helperStart,helperEnd)+text.slice(start,end)+';return switchAccount;')(
-  {current:false},{current:null},()=>{},v=>{switching=v;},v=>{error=v;},{name:'Captura',pending:null},{async write(){saves++;}},{id:'actor'},null,()=>{},()=>'',()=>{calls++;return calls===1?deferred:Promise.resolve();},{current:true});
+  {current:false},{current:null},()=>{},v=>{switching=v;},v=>{error=v;},{name:'Borrador',pending:null},{async write(){saves++;}},{id:'actor'},null,()=>{},()=>'',()=>{calls++;return calls===1?deferred:Promise.resolve();},{current:true});
  const first=run(),duplicate=run();await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,1);assert.equal(saves,1);assert.equal(switching,true);
  rejectFirst(Error('fictitious'));await Promise.all([first,duplicate]);assert.equal(switching,false);assert.match(error,/No se confirmó/);
  await run();assert.equal(calls,2);assert.equal(error,'');
@@ -22,7 +22,7 @@ test('switching does not sign out if the editable capture cannot be preserved',a
  const text=readFileSync(path.join(__dirname,'WorkerInvitationScreen.tsx'),'utf8');const helperStart=text.indexOf('const preserveDraft=async()=>{'),helperEnd=text.indexOf('const exit=',helperStart),start=text.indexOf('const switchAccount=async()=>{'),end=text.indexOf('const confirmed=',start);
  let calls=0,error='',switching=false;
  const run=new Function('lock','autosave','setBusy','setSwitching','setError','draft','drafts','person','preview','setDraftError','workerInvitationError','signOut','alive',text.slice(helperStart,helperEnd)+text.slice(start,end)+';return switchAccount;')(
-  {current:false},{current:null},()=>{},v=>{switching=v;},()=>{},{name:'Captura',pending:null},{async write(){throw Error('storage');}},{id:'actor'},null,v=>{error=v;},()=> 'No se pudo conservar',async()=>{calls++;},{current:true});
+  {current:false},{current:null},()=>{},v=>{switching=v;},()=>{},{name:'Borrador',pending:null},{async write(){throw Error('storage');}},{id:'actor'},null,v=>{error=v;},()=> 'No se pudo conservar',async()=>{calls++;},{current:true});
  await run();assert.equal(calls,0);assert.equal(switching,false);assert.equal(error,'No se pudo conservar');
 });
 

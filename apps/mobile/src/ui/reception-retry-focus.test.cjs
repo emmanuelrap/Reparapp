@@ -6,5 +6,5 @@ test('reception retry uses the shared focus guard and hides the form while rerea
  assert.match(source,/result\.failed\?loadErrorId:headingId/);
  assert.match(source,/accessibilityLabel=\{loadError\} nativeID=\{loadErrorId\}/);
  assert.match(source,/if \(!draft\|\|loadingDraft\) return/);
- assert.match(source,/onPress=\{retryDraft\}>Reintentar lectura de captura/);
+ assert.match(source,/onPress=\{retryDraft\}>Reintentar lectura del borrador/);
 });

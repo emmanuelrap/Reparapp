@@ -7,7 +7,7 @@ const tree=ts.createSourceFile('CustomerMessageScreen.tsx',s,ts.ScriptTarget.Lat
 let callback:ts.ArrowFunction|undefined;function visit(n:ts.Node){if(ts.isCallExpression(n)&&n.expression.getText(tree)==='usePreventRemove'&&n.arguments[1]&&ts.isArrowFunction(n.arguments[1]))callback=n.arguments[1];ts.forEachChild(n,visit);}visit(tree);assert.ok(callback);
 const js=ts.transpileModule(`const handler=${callback.getText(tree)};return handler;`,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText;
 const flush=()=>new Promise<void>(resolve=>setImmediate(resolve));
-function harness(){const state={saved:false,busy:false,error:'',dispatched:0,exit:null as object|null},lock={current:false},alive={current:true};let resolve!:()=>void,reject!:()=>void;const draft={text:'captura'};
+function harness(){const state={saved:false,busy:false,error:'',dispatched:0,exit:null as object|null},lock={current:false},alive={current:true};let resolve!:()=>void,reject!:()=>void;const draft={text:'borrador'};
  const drafts={write:()=>new Promise<void>((ok,no)=>{resolve=()=>{state.saved=true;ok();};reject=()=>no(Error('storage'));})};
  const dispatch={},activeDispatch={current:dispatch};
  const handler=new Function('exitAction','lock','saving','filePreparing','noticeBusy','setError','draft','setSaving','drafts','scope','alive','activeDispatch','dispatch','navigation','setExitAction',js)(null,lock,false,false,false,(x:string)=>state.error=x,draft,(x:boolean)=>state.busy=x,drafts,{},alive,activeDispatch,dispatch,{dispatch:()=>state.dispatched++},(x:object)=>state.exit=x) as (e:{data:{action:object}})=>void;

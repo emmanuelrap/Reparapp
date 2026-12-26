@@ -36,7 +36,7 @@ export function materialEditRequest(fields: MaterialEditFields, base: Pick<Mater
 }
 export function materialEditErrorMessage(error: unknown): string {
   if (error instanceof ItemError) {
-    if (error.code === 'SETUP_REQUIRED') return 'La edición de insumos aún no está habilitada. Conserva tu captura y contacta a soporte.';
+    if (error.code === 'SETUP_REQUIRED') return 'La edición de insumos aún no está habilitada. Conserva tu borrador y contacta a soporte.';
     if (error.code === 'VERSION_CONFLICT') return 'Otra persona modificó este insumo. Revisa los datos actuales antes de guardar.';
     if (error.code === 'JOB_CLOSED') return 'El trabajo está entregado o cancelado. Sus insumos se conservan para consulta.';
     if (error.code === 'REFERENCE_UNAVAILABLE') return 'El insumo o el trabajo ya no están disponibles en este taller.';
@@ -45,7 +45,7 @@ export function materialEditErrorMessage(error: unknown): string {
     if (error.code === 'AUTH_REQUIRED') return 'Inicia sesión para continuar.';
     if (error.code === 'SESSION_CHANGED') return itemErrorMessage(error);
     if (error.code === 'LIMIT_REACHED') return 'Se alcanzó el límite de historial de este trabajo.';
-    if (error.code === 'IDEMPOTENCY_CONFLICT' || error.code === 'INVALID_DATA') return 'No se pudo confirmar esta edición. Conserva la captura y consulta al administrador.';
+    if (error.code === 'IDEMPOTENCY_CONFLICT' || error.code === 'INVALID_DATA') return 'No se pudo confirmar esta edición. Conserva el borrador y consulta al administrador.';
   }
   return 'No se confirmó el guardado. Conserva la edición y reintenta los mismos datos.';
 }

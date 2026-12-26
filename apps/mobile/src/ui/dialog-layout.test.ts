@@ -23,7 +23,7 @@ test('dialog scrolls its complete body separately from pinned wrapping actions',
 test('supply catalog decisions identify the draft and their concrete effect',()=>{
  const text=readFileSync(new URL('./SupplyCatalogScreen.tsx',import.meta.url),'utf8');
  assert.match(text,/draft\?\.fields.name.trim\(\)\?<Text variant="titleSmall">\{draft.fields.name\}/);
- assert.match(text,/dialog==='archive'\?'Archivar ficha':dialog==='restore'\?'Reactivar ficha':dialog==='reload'\?'Usar datos actuales':'Descartar captura'/);
+ assert.match(text,/dialog==='archive'\?'Archivar ficha':dialog==='restore'\?'Reactivar ficha':dialog==='reload'\?'Usar datos actuales':'Descartar borrador'/);
  assert.match(text,/if\(copyActive\|\|saving.current\|\|!ready\|\|current.current\?\.pending\)return/);
  assert.match(text,/editorDrafts.discardIfUnchanged\(scope,expected\)/);
 });

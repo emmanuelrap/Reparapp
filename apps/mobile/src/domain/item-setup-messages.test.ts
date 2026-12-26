@@ -5,7 +5,7 @@ import {materialEditErrorMessage} from './material-edit';
 test('setup failures explain availability and preserve the capture without technical instructions',()=>{
  for (const message of [itemErrorMessage(new ItemError('SETUP_REQUIRED')),materialEditErrorMessage(new ItemError('SETUP_REQUIRED'))]) {
   assert.match(message,/no están habilitados|no está habilitada/);
-  assert.match(message,/Conserva tu captura/);
+  assert.match(message,/Conserva tu borrador/);
   assert.match(message,/soporte/);
   assert.doesNotMatch(message,/SQL|ejecuta|base de datos/i);
  }

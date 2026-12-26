@@ -5,9 +5,9 @@ test("integrity failure does not invite another upload",()=>{const s=readFileSyn
 
 test("a size mismatch and a missing native file are distinguished",()=>{const web=readFileSync(join(__dirname,"media-runtime.web.ts"),"utf8"),native=readFileSync(join(__dirname,"media-runtime.native.ts"),"utf8");assert.match(web,/data\.size!==file\.bytes\) throw new MediaError\('INTEGRITY'\)/);assert.match(native,/!local\.exists\) throw new MediaError\('MISSING'\)/);assert.match(native,/local\.size !== file\.bytes\) throw new MediaError\('INTEGRITY'\)/)});
 
-test("missing file gives specific guidance",()=>{const message=mediaMessage(new MediaError("MISSING"));assert.match(message,/archivo local ya no está disponible/);assert.match(message,/Conserva la captura/)});
+test("missing file gives specific guidance",()=>{const message=mediaMessage(new MediaError("MISSING"));assert.match(message,/archivo local ya no está disponible/);assert.match(message,/Conserva el borrador/)});
 
-test("missing original blocks preparation without removing the draft",()=>{const s=readFileSync(join(__dirname,"../ui/JobMediaPanel.tsx"),"utf8");assert.match(s,/disabled=\{copyActive\|\|!!busy\|\|integrityBlocked\} onPress=\{\(\)=>void retryPrepare\(\)\}/);assert.match(s,/integrityBlocked\?'Preparación no disponible':'Preparar archivo'/);assert.match(s,/Descartar captura/)});
+test("missing original blocks preparation without removing the draft",()=>{const s=readFileSync(join(__dirname,"../ui/JobMediaPanel.tsx"),"utf8");assert.match(s,/disabled=\{copyActive\|\|!!busy\|\|integrityBlocked\} onPress=\{\(\)=>void retryPrepare\(\)\}/);assert.match(s,/integrityBlocked\?'Preparación no disponible':'Preparar archivo'/);assert.match(s,/Descartar borrador/)});
 
 test("replacing prepared video clears only local file errors",()=>{const s=readFileSync(join(__dirname,"../ui/JobMediaPanel.tsx"),"utf8");assert.match(s,/d\.prepared&&patch\.prepared===null\)setError\(previous=>previous===mediaMessage\(new MediaError\('MISSING'\)\)\|\|previous===mediaMessage\(new MediaError\('INTEGRITY'\)\)\?'':previous\)/);assert.match(s,/onPress=\{\(\)=>edit\(\{quality,prepared:null\}\)\}/)});
 

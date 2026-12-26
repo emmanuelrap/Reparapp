@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');const {MessageDrafts}=require('./customer-message.ts');
-test('dos pantallas con la misma captura pueden sobrescribir cambios posteriores',async()=>{
+test('dos pantallas con la misma borrador pueden sobrescribir cambios posteriores',async()=>{
  const id='00000000-0000-4000-8000-000000000001',scope={actorId:id,businessId:id,jobId:id};let raw=null;
  const storage={async getItem(){return raw},async setItem(k,v){raw=v},async removeItem(){raw=null}};
  const first=new MessageDrafts(storage),second=new MessageDrafts(storage),draft={phone:'',text:'Original',template:'received',includeSummary:false,lastAttempt:null};
