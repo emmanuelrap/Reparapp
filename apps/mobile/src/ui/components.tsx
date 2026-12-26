@@ -62,8 +62,10 @@ export function DataState({ loading = false, error, empty, onRetry }: {
     {error && onRetry ? <ActionButton mode="outlined" onPress={onRetry} loading={loading}>Reintentar</ActionButton> : null}
   </View>;
 }
+// Día, mes corto y hora sin segundos: se lee de un vistazo en el celular.
+const dateParts = { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' } as const;
 export function workshopDate(iso: string, timezone: string) {
-  return new Date(iso).toLocaleString('es-MX', { timeZone: timezone });
+  return new Date(iso).toLocaleString('es-MX', { ...dateParts, timeZone: timezone });
 }
 export function JobCard({ detail, timezone, onOpen, priorityDay,cover,financial }: { detail: JobDetail; timezone: string; onOpen: () => void; priorityDay?: string;cover?:ReactNode;financial?:ReactNode }) {
   const { job, customer, vehicle } = detail;
@@ -72,17 +74,20 @@ export function JobCard({ detail, timezone, onOpen, priorityDay,cover,financial 
     <Card.Content style={styles.gap}>
       <View style={[styles.row, { justifyContent: 'space-between' }]}><JobStatusBadge status={job.status} />
         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>#{shortId(job.id)}</Text></View>
-      <Text variant="titleMedium">{vehicle.description}</Text>
-      {priorityDay ? priorityLabels(job, priorityDay).map(label => <Text key={label} variant="labelMedium">{label}</Text>) : null}
-      <Text>{customer.name}</Text>
+      <View style={{ gap: spacing.xxs }}><Text variant="titleLarge">{vehicle.description}</Text>
+        <View style={styles.row}><Icon source="account-outline" size={18} color={theme.colors.onSurfaceVariant} />
+          <Text variant="bodyLarge" style={{ color: theme.colors.onSurfaceVariant, flexShrink: 1 }}>{customer.name}</Text></View></View>
+      {priorityDay ? priorityLabels(job, priorityDay).map(label => <Text key={label} variant="labelMedium" style={{ color: jobStatusStyle.blocked.foreground }}>{label}</Text>) : null}
       {cover}
       <Text numberOfLines={2}>{job.intake_reason}</Text>
-      <View style={styles.row}><Icon source="calendar-clock-outline" size={20} color={theme.colors.onSurfaceVariant} />
-        <Text variant="bodySmall">Entrega estimada: {job.planned_delivery_date ?? 'Sin fecha estimada'}</Text></View>
-      <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>Recibido: {workshopDate(job.created_at, timezone)}</Text>
+      <View style={{ gap: spacing.xs, padding: spacing.compact, borderRadius: shape.control, backgroundColor: theme.colors.elevation.level2 }}>
+        <View style={styles.row}><Icon source="calendar-clock-outline" size={20} color={theme.colors.primary} />
+          <Text variant="bodySmall">Entrega estimada: {job.planned_delivery_date ?? 'Sin fecha estimada'}</Text></View>
+        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>Recibido: {workshopDate(job.created_at, timezone)}</Text>
+      </View>
         {financial}
     </Card.Content>
-    <Card.Actions><ActionButton accessibilityLabel={'Abrir trabajo de ' + vehicle.description + ', cliente ' + customer.name}
+    <Card.Actions><ActionButton mode="contained-tonal" icon="arrow-right" accessibilityLabel={'Abrir trabajo de ' + vehicle.description + ', cliente ' + customer.name}
       onPress={onOpen}>Ver detalle</ActionButton></Card.Actions>
   </Card>;
 }

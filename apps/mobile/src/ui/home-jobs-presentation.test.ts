@@ -52,8 +52,11 @@ test('only real Home/Jobs consume private records without removing controls or c
   }
   assert.match(jobs, /onIconPress=\{applySearch\} onSubmitEditing=\{applySearch\} onClearIconPress=\{clearSearch\}/);
   assert.match(jobs, /buttonRef=\{allFilter\}/);
+  // The header back button returns to Home; phones refresh by pulling the list.
+  assert.doesNotMatch(jobs, /Volver a Inicio/);
+  assert.match(jobs, /Platform.OS==='web'\?<View style=\{homeJobsVisual.filterHeading\}>/);
   assert.match(jobs, /financial=\{<JobFinancialLabel summary=\{finances.summary\(item.job.id\)\}/);
-  for (const label of ['Nuevo trabajo', 'Buscar', 'Actualizar trabajos', 'Volver a Inicio', 'Limpiar búsqueda', 'Ver todos los estados', 'Siguientes trabajos']) assert.ok(jobs.includes(label));
+  for (const label of ['Nuevo trabajo', 'Buscar trabajos', 'Actualizar trabajos', 'Limpiar búsqueda', 'Ver todos los estados', 'Siguientes trabajos']) assert.ok(jobs.includes(label));
   assert.match(home, /resource.loading && !data/);
   assert.match(home, /!resource.loading && !resource.error && data/);
   assert.match(jobs, /!resource.loading && !resource.error/);

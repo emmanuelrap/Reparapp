@@ -1,4 +1,4 @@
-import { WorkFormActions, WorkMasthead } from './work-surfaces';
+import { WorkFormActions, WorkMasthead, WorkSurface } from './work-surfaces';
 import {PendingTabWarning} from './PendingTabWarning';
 import {DiscardUnsavedCopyButton} from './DiscardUnsavedCopyButton';
 import {useUnsavedCopyUnloadGuard} from './useUnsavedCopyUnloadGuard';
@@ -15,7 +15,8 @@ import {assetLabels,assetLabel} from '../domain/repair-sectors';
 import { OptionalNote } from './OptionalNote';
 import { ReceptionServices, type ReceptionCatalog } from './ReceptionServices';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AppState, KeyboardAvoidingView, Platform, ScrollView, TextInput as NativeInput, View } from 'react-native';
+import { AppState, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput as NativeInput, View } from 'react-native';
+import { shape, spacing } from '../theme';
 import { StackActions, useFocusEffect, usePreventRemove, type NavigationAction } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { List, Portal,  Text, useTheme } from 'react-native-paper';
@@ -269,11 +270,12 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
         <View nativeID={copyWarningId} accessibilityLabel={error||undefined} {...(Platform.OS==='web'?{tabIndex:-1}:{})}><DataState error={error}/></View>
         {unsavedCopy?<View style={styles.gap}>{unsavedCopy}<DiscardUnsavedCopyButton onDiscard={discardCopy} focusReturnId={headingId}/></View>:null}
         {draft.pending_request ? <><Text>Hay una intención pendiente. Los datos están bloqueados para reintentar sin duplicar el trabajo.</Text><PendingTabWarning/></> : null}
-        <FormStep divided number={1} title="Cliente" />
-        <View style={styles.row}>
-          <Button mode={draft.fields.customerMode === 'existing' ? 'contained-tonal' : 'outlined'} contentStyle={styles.button}
+        <WorkSurface style={styles.gap}>
+        <FormStep number={1} title="Cliente" />
+        <View style={[styles.row, receptionVisual.segment, { borderColor: theme.colors.outlineVariant }]}>
+          <Button mode={draft.fields.customerMode === 'existing' ? 'contained' : 'text'} style={receptionVisual.segmentButton} contentStyle={styles.button}
             accessibilityLabel={draft.fields.customerMode === 'existing' ? 'Cliente guardado, seleccionado' : 'Seleccionar cliente guardado'} disabled={locked} onPress={() => update('customerMode', 'existing')}>Guardado</Button>
-          <Button mode={draft.fields.customerMode === 'new' ? 'contained-tonal' : 'outlined'} contentStyle={styles.button}
+          <Button mode={draft.fields.customerMode === 'new' ? 'contained' : 'text'} style={receptionVisual.segmentButton} contentStyle={styles.button}
             accessibilityLabel={draft.fields.customerMode === 'new' ? 'Cliente nuevo, seleccionado' : 'Seleccionar cliente nuevo'} disabled={locked} onPress={() => update('customerMode', 'new')}>Nuevo</Button>
         </View>
         {draft.fields.customerMode === 'existing' ? <>
@@ -303,12 +305,13 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
               disabled={locked} onChangeText={v => update('customerNote', v)} maxLength={4000} multiline message={fieldMessage('customer.internal_note','Revisa la nota del cliente (hasta 4000 caracteres).')} /></View>
           </Accordion>
         </>}
-        <FormStep divided number={2} title="Equipo o vehículo" />
-        <Text variant="bodySmall">Las fichas nuevas quedarán asociadas al cliente. Puedes cambiar la seleccionada.</Text>
-        <View style={styles.row}>
-          <Button mode={draft.fields.vehicleMode === 'existing' ? 'contained-tonal' : 'outlined'} contentStyle={styles.button}
+        </WorkSurface>
+        <WorkSurface style={styles.gap}>
+        <FormStep number={2} title="Equipo o vehículo" />
+        <View style={[styles.row, receptionVisual.segment, { borderColor: theme.colors.outlineVariant }]}>
+          <Button mode={draft.fields.vehicleMode === 'existing' ? 'contained' : 'text'} style={receptionVisual.segmentButton} contentStyle={styles.button}
             accessibilityLabel={draft.fields.vehicleMode === 'existing' ? 'Equipo o vehículo guardado, seleccionado' : 'Seleccionar equipo o vehículo guardado'} disabled={locked || !effectiveCustomerId} onPress={() => update('vehicleMode', 'existing')}>Guardado</Button>
-          <Button mode={draft.fields.vehicleMode === 'new' ? 'contained-tonal' : 'outlined'} contentStyle={styles.button}
+          <Button mode={draft.fields.vehicleMode === 'new' ? 'contained' : 'text'} style={receptionVisual.segmentButton} contentStyle={styles.button}
             accessibilityLabel={draft.fields.vehicleMode === 'new' ? 'Equipo o vehículo nuevo, seleccionado' : 'Seleccionar equipo o vehículo nuevo'} disabled={locked} onPress={() => update('vehicleMode', 'new')}>Nuevo</Button>
         </View>
         {draft.fields.vehicleMode === 'existing' ? <>
@@ -334,7 +337,9 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
             {(draft.fields.assetKind??'vehicle')==='vehicle'?<FieldInput label="Placa" accessibilityLabel="Placa" value={draft.fields.plate} disabled={locked} onChangeText={v => update('plate', v)} maxLength={30} autoCapitalize="characters" message={fieldMessage('vehicle.plate','La placa admite hasta 30 caracteres.')} />:null}{draft.fields.assetKind?<FieldInput label="Serie / identificador" accessibilityLabel="Número de serie / identificador" value={draft.fields.serialNumber??''} disabled={locked} onChangeText={v=>update('serialNumber',v)} maxLength={100} message={fieldMessage('vehicle.serial_number','La serie admite hasta 100 caracteres.')} />:null}</View>
           </Accordion>
         </>}
-        <FormStep divided number={3} title="Recepción" />
+        </WorkSurface>
+        <WorkSurface style={styles.gap}>
+        <FormStep number={3} title="Recepción" />
         <FieldInput inputRef={reasonInput} label="Motivo de ingreso *" multiline
           accessibilityLabel="Motivo de ingreso / problema reportado"
           value={draft.fields.intakeReason} disabled={locked} onChangeText={v => update('intakeReason', v)}
@@ -342,6 +347,7 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
         <OptionalNote value={draft.fields.jobNote} onChange={v => update('jobNote', v)} disabled={locked}
           label="Nota interna del trabajo" maxLength={4000} error={invalidField === 'internal_note'} errorMessage={fieldMessage('internal_note','Revisa la nota del trabajo (hasta 4000 caracteres).')} />
         <ReceptionServices values={draft.fields.requestedServices ?? []} onChange={v => update('requestedServices', v)} uuid={uuid} disabled={locked} catalog={services} errorField={invalidField} />
+        </WorkSurface>
         <WorkFormActions>
           <Button mode="contained" icon="content-save-outline" onPress={() => void save()} loading={busy} disabled={busy} contentStyle={styles.button}>
             {draft.pending_request ? 'Reintentar la misma recepción' : 'Guardar trabajo'}
@@ -365,3 +371,8 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
     </Portal>
   </SafeAreaView>;
 }
+// Guardado/Nuevo as one segmented control; each step is its own card.
+const receptionVisual = StyleSheet.create({
+  segment: { borderWidth: 1, borderRadius: shape.control + 4, padding: spacing.xs, gap: spacing.xs, flexWrap: 'nowrap' },
+  segmentButton: { flexGrow: 1, flexBasis: 0 },
+});

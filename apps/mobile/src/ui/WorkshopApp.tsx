@@ -139,7 +139,7 @@ function WorkshopAccessGate({ locations,subscriptions,trackingService,estimates,
   return <BusinessVocabularyContext.Provider value={workshop.sector??'automotive'}><WorkshopContext.Provider value={{ locations,onCreateBusiness,subscriptions,trackingService,estimates,report,attention,replacements,claimInterventions,claimsService,claimJournal,businessSetup,sectorJournal,teamService,teamDrafts,noticeService,historyService,settingsService,settingsDrafts,coverService,coverDrafts,recordService,recordDrafts,supplyService, supplyDrafts, catalogService, catalogDrafts, mediaService, mediaRuntime, paymentWriter, paymentDrafts, followupWriter, followupDrafts, itemWriter, itemDrafts, serviceDrafts, materialDrafts, reader, receiver, drafts, actorId, workshop, account, resetAccess, logout: requestLogout, leaving }}>
     {logoutError ? <View nativeID={logoutErrorId} accessibilityLabel={logoutError} {...(Platform.OS==='web'?{tabIndex:-1}:{})}><DataState error={logoutError} /></View> : null}
     {logoutDialog}
-    <Stack.Navigator key={actorId + ':' + workshop.id} initialRouteName="Home" screenOptions={{ ...navigationHeader, animation: 'none' }}>
+    <Stack.Navigator key={actorId + ':' + workshop.id} initialRouteName="Home" screenOptions={{ ...navigationHeader, animation: 'slide_from_right' }}>
       <Stack.Screen name="Customers" component={RealCustomersScreen} options={{title:"Clientes y equipos"}} />
       <Stack.Screen name="Customer" component={RealCustomerScreen} options={{title:"Ficha del cliente"}} />
       <Stack.Screen name="History" component={RealHistoryScreen} options={{title:"Historial de trabajos"}} />
@@ -227,7 +227,7 @@ function RealHomeScreen({ navigation }: NativeStackScreenProps<Routes, 'Home'>) 
   const theme = useTheme();
   const refresh = () => { if (cursors.length > 1) setCursors([null]); else resource.retry(); };
   const data = resource.data;
-  return <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: theme.colors.surface }}>
+  return <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: theme.colors.background }}>
     <FlatList data={data?.items ?? []} keyExtractor={item => item.job.id} contentContainerStyle={[styles.content, styles.workspace]}
       refreshing={resource.loading} onRefresh={refresh}
       ListHeaderComponent={<View style={homeJobsVisual.dashboard}>
@@ -259,7 +259,7 @@ function RealHomeScreen({ navigation }: NativeStackScreenProps<Routes, 'Home'>) 
       </View> : null}
         {data ? <View style={styles.gap}>
           <SectionHeading title="Estado de los trabajos" subtitle={data.day + ' · ' + data.total + (data.total === 1 ? ' trabajo registrado' : ' trabajos registrados')}
-            action={<ActionButton icon="refresh" touchableRef={refreshFocus.buttonRef} loading={resource.loading} onPress={()=>{refreshFocus.capture();refresh();}}>Actualizar inicio</ActionButton>} />
+            action={Platform.OS==='web'?<ActionButton icon="refresh" touchableRef={refreshFocus.buttonRef} loading={resource.loading} onPress={()=>{refreshFocus.capture();refresh();}}>Actualizar inicio</ActionButton>:undefined} />
           <HomeStatusSummary counts={data.counts} onSelect={status => navigation.navigate('Jobs', { status })} />
 
         </View> : null}
@@ -307,23 +307,20 @@ function RealJobsList({ navigation, route }: NativeStackScreenProps<Routes, 'Job
         <WorkMasthead label={workshop.name}><WorkshopMenu title="Trabajos" prominent headingId={headingId}
           subtitle={(route.params?.status ? statusLabels[route.params.status] : 'Todos los estados') + ' · Página ' + cursors.length}
           onLocations={()=>navigation.navigate('Locations')} onSubscription={()=>navigation.navigate('Subscription')} onTeam={()=>navigation.navigate('Team')} onSettings={()=>navigation.navigate('Settings')} onCustomers={()=>navigation.navigate('Customers')} onCatalog={() => navigation.navigate('Catalog')} onSupplies={kind=>navigation.navigate('Supplies',{kind})} />
-          <View style={homeJobsVisual.actions}>
-            <ActionButton mode="contained" icon="plus" onPress={() => navigation.navigate('Receive')}>Nuevo trabajo</ActionButton>
-            <ActionButton icon="home-outline" onPress={() => navigation.popTo('Home')}>Volver a Inicio</ActionButton>
-          </View>
+          <ActionButton mode="contained" icon="plus" onPress={() => navigation.navigate('Receive')}>Nuevo trabajo</ActionButton>
         </WorkMasthead>
         <WorkSurface style={homeJobsVisual.controls}>
-          <View style={homeJobsVisual.filterHeading}><Text variant="labelLarge">Buscar y filtrar</Text>
-            <ActionButton icon="refresh" touchableRef={refreshFocus.buttonRef} onPress={()=>{refreshFocus.capture();refresh();}} loading={resource.loading}>Actualizar trabajos</ActionButton></View>
+          {Platform.OS==='web'?<View style={homeJobsVisual.filterHeading}><Text variant="labelLarge">Buscar y filtrar</Text>
+            <ActionButton icon="refresh" touchableRef={refreshFocus.buttonRef} onPress={()=>{refreshFocus.capture();refresh();}} loading={resource.loading}>Actualizar trabajos</ActionButton></View>:null}
           <View style={homeJobsVisual.actions}>
-          <SearchInput ref={searchInput} style={{flexGrow:1,flexShrink:1,flexBasis:184,minWidth:0}} placeholder="Buscar trabajos" accessibilityLabel="Buscar trabajos por cliente, equipo o identificación" searchAccessibilityLabel="Buscar trabajos" clearAccessibilityLabel="Limpiar búsqueda" maxLength={200} value={input} onChangeText={setInput} onIconPress={applySearch} onSubmitEditing={applySearch} onClearIconPress={clearSearch}/>
-          <ActionButton mode="outlined" compact accessibilityLabel="Aplicar búsqueda de trabajos" onPress={applySearch}>Buscar</ActionButton>
+          <SearchInput ref={searchInput} style={{flexGrow:1,flexShrink:1,flexBasis:184,minWidth:0}} placeholder="Buscar trabajos" accessibilityLabel="Buscar trabajos por cliente, equipo o identificación" searchAccessibilityLabel="Buscar trabajos" clearAccessibilityLabel="Limpiar búsqueda" maxLength={200} returnKeyType="search" value={input} onChangeText={setInput} onIconPress={applySearch} onSubmitEditing={applySearch} onClearIconPress={clearSearch}/>
           </View>
-          <View style={styles.row}>
+          {/* One swipeable row of filters on phones instead of three wrapped lines. */}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={homeJobsVisual.filters}>
           <SelectionButton compact buttonRef={allFilter} label="Todos" selected={!route.params?.status} onPress={() => navigation.setParams({ status: undefined })} />
           {homeStatuses.map(status => <SelectionButton compact key={status} label={statusLabels[status]}
             selected={route.params?.status === status} onPress={() => navigation.setParams({ status })} />)}
-          </View>
+          </ScrollView>
         </WorkSurface>
         <AttentionReadState headingId={headingId} error={resource.error} onRetry={resource.retry}
           loading={resource.loading && !resource.data} retryPending={resource.loading && !!resource.data} />
