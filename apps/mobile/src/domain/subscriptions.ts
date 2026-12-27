@@ -6,6 +6,7 @@ export const subscriptionPlans=[
  {code:'personal',label:'Personal',summary:'1 local · Solo el propietario',selfService:true},
  {code:'business',label:'Negocio',summary:'Hasta 3 locales · Hasta 5 trabajadores por local, además del propietario',selfService:true},
  {code:'enterprise',label:'Enterprise',summary:'Locales, equipo y necesidades especiales según cotización',selfService:false},
+ {code:'locations',label:'Por talleres',summary:'Pagado con Mercado Pago según el número de talleres',selfService:false},
 ] as const;
 export const subscriptionTerms=[{months:1,label:'1 mes'},{months:3,label:'3 meses'},{months:12,label:'1 año'}] as const;
 export type SubscriptionScope={actorId:string;businessId:string};
@@ -36,7 +37,7 @@ export function decodeSubscriptionCatalog(value:unknown):SubscriptionCatalog{
 export function decodeSubscription(value:unknown,businessId:string):SubscriptionSnapshot {
  const r=subscriptionRecord(value);if(r.business_id!==businessId||typeof r.simulation_enabled!=='boolean')invalid();
  const account=r.account_id===null?null:id(r.account_id);let subscription:SubscriptionEntry|null=null;
- if(r.subscription!==null){const s=subscriptionRecord(r.subscription);if(s.account_id!==account||!['personal','business','enterprise'].includes(s.plan_code as string)||!['simulation','provider','contract'].includes(s.source as string))invalid();
+ if(r.subscription!==null){const s=subscriptionRecord(r.subscription);if(s.account_id!==account||!['personal','business','enterprise','locations'].includes(s.plan_code as string)||!['simulation','provider','contract'].includes(s.source as string))invalid();
   subscription={account_id:id(s.account_id),plan_code:s.plan_code as SubscriptionPlan,terms_version:integer(s.terms_version,1),version:integer(s.version,1),...periods(s),source:s.source as SubscriptionEntry['source'],max_locations:integer(s.max_locations,1),max_workers_per_location:integer(s.max_workers_per_location)};
  }
  return {business_id:id(r.business_id),account_id:account,simulation_enabled:r.simulation_enabled as boolean,server_now:stamp(r.server_now),subscription,catalog:decodeSubscriptionCatalog(r.catalog)};

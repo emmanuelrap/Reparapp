@@ -18,7 +18,7 @@ export class SupabaseReceptionService {
       const actorAfter = await this.port.actor();
       if (actorAfter !== session.actor_id) throw new DomainError(actorAfter ? 'SESSION_CHANGED' : 'AUTH_REQUIRED');
       if (error) {
-        const known: ErrorCode[] = ['AUTH_REQUIRED', 'ACCESS_DENIED', 'VALIDATION_ERROR', 'REFERENCE_UNAVAILABLE', 'IDEMPOTENCY_CONFLICT'];
+        const known: ErrorCode[] = ['AUTH_REQUIRED', 'ACCESS_DENIED', 'VALIDATION_ERROR', 'REFERENCE_UNAVAILABLE', 'IDEMPOTENCY_CONFLICT', 'PLAN_REQUIRED'];
         if (error.code === 'P0001' && known.includes(error.message as ErrorCode)) throw new DomainError(error.message as ErrorCode, fields.includes(error.details ?? '') ? error.details : undefined);
         throw new DomainError(['PGRST202', '42883', '42501'].includes(error.code ?? '') ? 'OPERATION_UNAVAILABLE' : 'REMOTE_ERROR');
       }

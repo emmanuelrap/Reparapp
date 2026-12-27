@@ -8,6 +8,12 @@
 
 Para el corte QA15/10 autorizado a preparar en el Supabase actual, ejecutar en consulta nueva como postgres [01_preflight_solo_lectura.sql](qa/acceso-limites-20261015/01_preflight_solo_lectura.sql). **No es una migración ni sustituye/repite instalaciones anteriores.** Consulta requisitos y siete cuentas de prueba esperadas; devuelve etiquetas/conteos/booleanos, no contraseñas, tokens, correos ni UUID. No crea usuarios, negocios, planes o membresías, no modifica configuración/grants y no cobra. Guía de preparación y límites en [PREPARACION-QA](../.atl/goal-acceso-limites-20261015/PREPARACION-QA.md). Si faltan objetos o identidades, compartir diagnóstico; no reinstalar ni ampliar permisos para hacerlo pasar.
 
+## Actualización: cobro con Mercado Pago y prueba de 7 días
+
+Con SQL21, SQL33, SQL34 y SQL35 instalados, ejecuta completo **una sola vez** [38_cobro_mercado_pago.sql](38_cobro_mercado_pago.sql), como `postgres`, primero en un proyecto de pruebas. Resultado: `prices_ready=true`, `existing_businesses_exempt` con el número de negocios que ya había, `simulation_still_on=false`.
+
+Agrega precios por número de talleres, la prueba de 7 días, el bloqueo de trabajos nuevos al día 8 y las funciones que usan `mp-checkout` y `mp-webhook`. Los negocios que ya existían quedan exentos. Apaga el pago simulado. Pasos completos en [cobro con Mercado Pago](../docs/cobro-mercado-pago.md).
+
 ## Actualización: tope de espacio por negocio
 
 Con SQL14 ya instalado, ejecuta completo **una sola vez** [37_tope_espacio_negocio.sql](37_tope_espacio_negocio.sql), como `postgres` en una consulta nueva. Resultado: `business_cap_ready=true`, `trigger_ready=true`, `data_changed=false`.

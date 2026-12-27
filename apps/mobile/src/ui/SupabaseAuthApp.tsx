@@ -1,6 +1,7 @@
 import { navigationHeader, navigationTheme } from '../theme';
 import {useVolatileDraftUnload} from './useVolatileDraftUnload';
 import {Subscriptions,SubscriptionJournal} from '../data/subscriptions';
+import {createCheckoutInvoker} from '../data/online-checkout';
 import {JobEstimates,EstimateJournal} from '../data/job-estimates';
 import {BusinessReport} from '../data/business-report';
 import {CustomerTracking,incomingTracking} from '../data/customer-tracking';
@@ -85,7 +86,7 @@ export function SupabaseAuthApp({ url, publishableKey }: { url: string; publisha
   const mediaRuntime = useMemo(() => createMediaRuntime(), []);
   const reader = useMemo(() => new WorkshopReader(createWorkshopReadPort(client)), [client]);
   const estimates=useMemo(()=>({service:new JobEstimates(createWorkshopReadPort(client),async()=>{const {data,error}=await withRequestDeadline(()=>client.auth.getUser());return error?null:data.user?.id??null;}),journal:new EstimateJournal(createReceptionStorage())}),[client]);
-  const subscriptions=useMemo(()=>({service:new Subscriptions(operationPort,async()=>{const {data,error}=await withRequestDeadline(()=>client.auth.getUser());return error?null:data.user?.id??null;}),journal:new SubscriptionJournal(createReceptionStorage())}),[client,operationPort]);
+  const subscriptions=useMemo(()=>({service:new Subscriptions(operationPort,async()=>{const {data,error}=await withRequestDeadline(()=>client.auth.getUser());return error?null:data.user?.id??null;}),journal:new SubscriptionJournal(createReceptionStorage()),checkout:createCheckoutInvoker((name,options)=>client.functions.invoke(name,options))}),[client,operationPort]);
   const locations=useMemo(()=>({service:new BusinessLocations(operationPort,async()=>{const {data,error}=await withRequestDeadline(()=>client.auth.getUser());return error?null:data.user?.id??null;}),journal:new SetupJournal(createReceptionStorage(),normalizeLocationRequest,'locations')}),[client,operationPort]);
   const report=useMemo(()=>new BusinessReport(estimates.service),[estimates]);
   const trackingService=useMemo(()=>new CustomerTracking(estimates.service),[estimates]);
