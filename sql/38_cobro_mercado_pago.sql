@@ -108,6 +108,16 @@ begin
 end;$body$;
 create trigger business_settings_trial_phone after insert or update on private.business_settings for each row execute function private.check_trial_phone();
 
+-- Which open workshops stay active when the plan covers fewer than are open.
+alter table private.subscription_locations add column billing_kept boolean not null default false;
+create function private.active_billing_locations(acc uuid, cap integer) returns table(business_id uuid)
+language sql stable security definer set search_path='' as $$
+ select l.business_id from private.subscription_locations l join public.businesses b on b.id=l.business_id
+ where l.account_id=acc and l.closed_at is null
+ order by l.billing_kept desc, b.created_at, b.id limit cap
+$$;
+revoke all on function private.active_billing_locations(uuid,integer) from public,anon,authenticated,service_role;
+
 -- Can this business register new jobs? Reading and editing existing data is never blocked.
 create function private.business_can_add_jobs(biz uuid) returns boolean language plpgsql stable security definer set search_path='' as $body$
 declare acc uuid; s private.business_subscriptions; open_count integer; owner uuid;
@@ -117,8 +127,9 @@ begin
  if acc is not null then
   select * into s from private.business_subscriptions where account_id=acc;
   if found and s.period_end>now() then
-   select count(*) into open_count from private.subscription_locations where account_id=acc and closed_at is null;
-   return open_count<=s.max_locations;
+   -- With more open workshops than the plan covers, only the ones the owner keeps stay active;
+   -- until the owner chooses, the oldest ones. The others keep their data and can be read.
+   return exists(select 1 from private.active_billing_locations(acc,s.max_locations) a where a.business_id=biz);
   end if;
  end if;
  select user_id into owner from public.business_members where business_id=biz and role='owner' and is_active limit 1;
@@ -189,6 +200,42 @@ begin
   period_end=greatest(private.business_subscriptions.period_end,excluded.period_end), source='provider', max_locations=excluded.max_locations, max_workers_per_location=5;
  return jsonb_build_object('applied',true,'until',until);
 end;$body$;
+
+-- The owner reads and chooses which workshops stay active. Only the account owner can.
+create function private.kept_locations_scope(p_request jsonb, out acc uuid, out cap integer) language plpgsql stable security definer set search_path='' as $body$
+declare biz uuid;
+begin
+ if auth.uid() is null then raise exception using message='AUTH_REQUIRED'; end if;
+ begin biz := (p_request->>'business_id')::uuid; exception when others then raise exception using message='VALIDATION_ERROR'; end;
+ select l.account_id into acc from private.subscription_locations l join private.subscription_accounts a on a.id=l.account_id where l.business_id=biz and a.owner_id=auth.uid();
+ if acc is null then raise exception using message='ACCESS_DENIED'; end if;
+ select max_locations into cap from private.business_subscriptions where account_id=acc;
+ if cap is null then raise exception using message='REFERENCE_UNAVAILABLE'; end if;
+end;$body$;
+revoke all on function private.kept_locations_scope(jsonb) from public,anon,authenticated,service_role;
+
+create function public.read_kept_locations(p_request jsonb) returns jsonb language plpgsql stable security definer set search_path='' as $body$
+declare sc record;
+begin
+ sc := private.kept_locations_scope(p_request);
+ return jsonb_build_object('max_locations',sc.cap,'locations',coalesce((select jsonb_agg(jsonb_build_object('id',b.id,'name',b.name,'active',a.business_id is not null) order by b.created_at,b.id)
+  from private.subscription_locations l join public.businesses b on b.id=l.business_id
+  left join private.active_billing_locations(sc.acc,sc.cap) a on a.business_id=l.business_id
+  where l.account_id=sc.acc and l.closed_at is null),'[]'::jsonb));
+end;$body$;
+
+create function public.choose_kept_locations(p_request jsonb) returns jsonb language plpgsql security definer set search_path='' as $body$
+declare sc record; ids uuid[];
+begin
+ sc := private.kept_locations_scope(p_request);
+ begin select array_agg(distinct v::uuid) into ids from jsonb_array_elements_text(p_request->'kept') v; exception when others then raise exception using message='VALIDATION_ERROR'; end;
+ if ids is null or cardinality(ids)>sc.cap or exists(select 1 from unnest(ids) i where not exists(select 1 from private.subscription_locations l where l.business_id=i and l.account_id=sc.acc and l.closed_at is null))
+  then raise exception using message='VALIDATION_ERROR'; end if;
+ update private.subscription_locations set billing_kept = business_id = any(ids) where account_id=sc.acc;
+ return public.read_kept_locations(p_request);
+end;$body$;
+revoke all on function public.read_kept_locations(jsonb),public.choose_kept_locations(jsonb) from public,anon;
+grant execute on function public.read_kept_locations(jsonb),public.choose_kept_locations(jsonb) to authenticated;
 
 revoke all on function public.billing_prepare_checkout(uuid,uuid,integer),public.billing_attach_preapproval(uuid,text),public.billing_apply_preapproval(text,jsonb) from public,anon,authenticated;
 grant execute on function public.billing_prepare_checkout(uuid,uuid,integer),public.billing_attach_preapproval(uuid,text),public.billing_apply_preapproval(text,jsonb) to service_role;

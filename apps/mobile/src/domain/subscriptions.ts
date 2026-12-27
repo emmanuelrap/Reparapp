@@ -1,6 +1,6 @@
 import {itemUuid} from './job-items';
 
-export type SubscriptionPlan='personal'|'business'|'enterprise';
+export type SubscriptionPlan='personal'|'business'|'enterprise'|'locations';
 export type SubscriptionMonths=1|3|12;
 export const subscriptionPlans=[
  {code:'personal',label:'Personal',summary:'1 local · Solo el propietario',selfService:true},
