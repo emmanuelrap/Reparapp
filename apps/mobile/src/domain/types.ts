@@ -57,7 +57,7 @@ export interface ReceptionRepository {
   receive(session: DemoSession, request: unknown): Promise<ReceiveResult>;
 }
 export type ErrorCode = 'AUTH_REQUIRED' | 'SESSION_CHANGED' | 'ACCESS_DENIED' | 'VALIDATION_ERROR' |
-  'REFERENCE_UNAVAILABLE' | 'IDEMPOTENCY_CONFLICT' | 'DRAFT_CONFLICT' | 'STORAGE_ERROR' | 'CONFIGURATION_ERROR' | 'REMOTE_ERROR' | 'OPERATION_UNAVAILABLE';
+  'REFERENCE_UNAVAILABLE' | 'IDEMPOTENCY_CONFLICT' | 'DRAFT_CONFLICT' | 'STORAGE_ERROR' | 'CONFIGURATION_ERROR' | 'REMOTE_ERROR' | 'OPERATION_UNAVAILABLE' | 'PLAN_REQUIRED';
 export class DomainError extends Error {
   constructor(public readonly code: ErrorCode, public readonly field?: string) {
     super(code);

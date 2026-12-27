@@ -2,7 +2,7 @@ import {ItemError,itemUuid} from './job-items';
 import {isRepairSector,type RepairSector} from './repair-sectors';
 export type LocationRequest={business_id:string;operation_key:string}&({action:'create';name:string;timezone:string;sector:RepairSector}|{action:'link';target_business_id:string;confirm_same_company:true}|{action:'close'|'reopen';target_business_id:string;expected_version:number;confirm:true});
 export type LocationRow={id:string;name:string;timezone:string;sector:RepairSector;workers:number;accessible?:boolean};
-export type LocationCapacity={plan_code:'personal'|'business'|'enterprise';period_end:string;max_locations:number;max_workers_per_location:number};
+export type LocationCapacity={plan_code:'personal'|'business'|'enterprise'|'locations';period_end:string;max_locations:number;max_workers_per_location:number};
 export type LocationSnapshot={business_id:string;account_id:string|null;server_now:string;subscription:LocationCapacity|null;locations:LocationRow[];candidates:LocationRow[];used_locations:number};
 export type LocationResult={business_id:string;location_id:string;account_id:string;action:LocationRequest['action'];operation_key:string;version?:number;closed_at?:string|null};
 export type LifecycleRow={id:string;name:string;closed_at:string|null;version:number};
@@ -34,7 +34,7 @@ export function normalizeLocationRequest(input:LocationRequest):LocationRequest{
 export function decodeLocations(input:unknown,biz:string):LocationSnapshot{
  const r=object(input);if(r.business_id!==biz)invalid();const account=r.account_id===null?null:id(r.account_id);
  let capacity:LocationCapacity|null=null;
- if(r.subscription!==null){const s=object(r.subscription);if(s.account_id!==account||!['personal','business','enterprise'].includes(s.plan_code as string))invalid();capacity={plan_code:s.plan_code as LocationCapacity['plan_code'],period_end:stamp(s.period_end),max_locations:integer(s.max_locations,1),max_workers_per_location:integer(s.max_workers_per_location)};}
+ if(r.subscription!==null){const s=object(r.subscription);if(s.account_id!==account||!['personal','business','enterprise','locations'].includes(s.plan_code as string))invalid();capacity={plan_code:s.plan_code as LocationCapacity['plan_code'],period_end:stamp(s.period_end),max_locations:integer(s.max_locations,1),max_workers_per_location:integer(s.max_workers_per_location)};}
  const rows=(v:unknown,linked:boolean)=>{
   if(!Array.isArray(v)||v.length>(linked?1000:51))invalid();
   const result=(v as unknown[]).map(x=>{const e=object(x);if(!isRepairSector(e.sector)||linked&&typeof e.accessible!=='boolean')invalid();const row={id:id(e.id),name:text(e.name,200),timezone:text(e.timezone,100),sector:e.sector as RepairSector,workers:integer(e.workers),...(linked?{accessible:e.accessible as boolean}:{})};try{new Intl.DateTimeFormat('es-MX',{timeZone:row.timezone});}catch{invalid();}return row;});

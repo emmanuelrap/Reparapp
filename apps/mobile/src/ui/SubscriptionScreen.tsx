@@ -1,4 +1,6 @@
 import {WorkMasthead} from './work-surfaces';
+import {OnlineCheckoutPanel} from './OnlineCheckoutPanel';
+import type {CheckoutInvoker} from '../data/online-checkout';
 import {PendingTabWarning} from './PendingTabWarning';
 import {AttentionReadState} from './AttentionReadState';
 import { Accordion } from './Accordion';
@@ -20,7 +22,7 @@ import {useRemoteResource,useRefreshOnFocus} from './useRemoteResource';
 import {focusSaveOutcome} from './save-feedback';
 
 // Operational Paper form, low variance (2), no decorative motion (1), normal density (5).
-export function SubscriptionScreen({service,journal,scope,timezone}:{service:Subscriptions;journal:SubscriptionJournal;scope:SubscriptionScope;timezone:string}){
+export function SubscriptionScreen({service,journal,scope,timezone,checkout}:{service:Subscriptions;journal:SubscriptionJournal;scope:SubscriptionScope;timezone:string;checkout?:CheckoutInvoker}){
  const headingId=useRouteHeading();
  const load=useCallback(async(signal:AbortSignal)=>{const [snapshot,pending]=await Promise.all([service.read(scope,signal),journal.read(scope)]);return {snapshot,pending};},[service,journal,scope.actorId,scope.businessId]);
  const resource=useRemoteResource(load,false,subscriptionReadErrorMessage);useRefreshOnFocus(resource.retry);
@@ -61,6 +63,7 @@ export function SubscriptionScreen({service,journal,scope,timezone}:{service:Sub
  const planLabel=(p:string)=>subscriptionPlans.find(x=>x.code===p)?.label??p;
  const total=pending?.quoted_amount_cents??snapshot?.catalog.plans.find(p=>p.code===selectedPlan)?.periods.find(t=>t.months===selectedMonths)?.amount_cents;
  const money=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100)+' MXN';
+ const legacy=!!snapshot&&(snapshot.simulation_enabled||!!pending);
  return <Page>
   <WorkMasthead label="ADMINISTRACIÓN"><SectionHeading title="Mi suscripción" headingId={headingId} subtitle="Plan, capacidad y vigencia de tu empresa." prominent /></WorkMasthead>
   <AttentionReadState headingId={headingId} loading={resource.loading} error={resource.error} onRetry={resource.retry}/>
@@ -68,9 +71,10 @@ export function SubscriptionScreen({service,journal,scope,timezone}:{service:Sub
   {receipt?<Section title="Operación correcta"><Text accessibilityLiveRegion="polite">Pago simulado completado. No se realizó ningún cargo.</Text><Text>Plan {planLabel(receipt.plan_code)} · {subscriptionTerms.find(t=>t.months===receipt.months)?.label} · {money(receipt.amount_cents)}</Text><Text>Periodo confirmado: {workshopDate(receipt.period_start,timezone)} a {workshopDate(receipt.period_end,timezone)}</Text>{!pending?<ActionButton onPress={()=>{setReceipt(null);setPending(undefined);resource.retry();}}>Volver a mi suscripción</ActionButton>:null}</Section>:null}
   {snapshot?<>
    {!receipt&&!resource.loading&&!resource.error?<Section title="Plan actual" tone="summary">
-    {current?<><Text variant="titleLarge">{planLabel(current.plan_code)}</Text><StateLabel label={active?'Vigente':'Vencido'} icon="calendar-clock-outline"/><Text variant="bodySmall">Vigencia hasta {workshopDate(current.period_end,timezone)}</Text><Text variant="bodyLarge">Capacidad contratada: {current.max_locations} {current.max_locations===1?'local':'locales'} · {current.max_workers_per_location===0?'Sin lugares para trabajadores; el propietario no ocupa lugar.':<>{current.max_workers_per_location} {current.max_workers_per_location===1?'trabajador':'trabajadores'} por local, además del propietario.</>}</Text><Text variant="bodySmall">{current.source==='simulation'?'Activación con pago simulado; sin cargo.':'Contrato registrado.'}</Text></>:<Text variant="bodySmall">Todavía no hay una suscripción asignada. Tus accesos actuales se conservan.</Text>}
+    {current?<><Text variant="titleLarge">{planLabel(current.plan_code)}</Text><StateLabel label={active?'Vigente':'Vencido'} icon="calendar-clock-outline"/><Text variant="bodySmall">Vigencia hasta {workshopDate(current.period_end,timezone)}</Text><Text variant="bodyLarge">Capacidad contratada: {current.max_locations} {current.max_locations===1?'local':'locales'} · {current.max_workers_per_location===0?'Sin lugares para trabajadores; el propietario no ocupa lugar.':<>{current.max_workers_per_location} {current.max_workers_per_location===1?'trabajador':'trabajadores'} por local, además del propietario.</>}</Text><Text variant="bodySmall">{current.source==='simulation'?'Activación con pago simulado; sin cargo.':current.source==='provider'?'Pagado con Mercado Pago.':'Contrato registrado.'}</Text></>:<Text variant="bodySmall">Todavía no hay una suscripción asignada. Tus accesos actuales se conservan.</Text>}
    </Section>:null}
-   {!receipt?<>
+   {!receipt&&!legacy&&checkout?<OnlineCheckoutPanel checkout={checkout} businessId={scope.businessId} initialLocations={current?.max_locations??1}/>:null}
+   {!receipt&&(legacy||!checkout)?<>
     <Section title="Elegir plan">
      <FormFields>{subscriptionPlans.filter(p=>p.selfService).map(p=><ChoiceCard key={p.code} label={p.label} selected={selectedPlan===p.code} disabled={busy||!!pending} onPress={()=>setPlan(p.code as 'personal'|'business')}><Text variant="bodyLarge">{p.summary}</Text></ChoiceCard>)}</FormFields>
      <Accordion title="Enterprise · Por cotización" titleNumberOfLines={0}><Text variant="bodySmall">Por cotización directa según locales, equipo y necesidades especiales. No se activa sin una propuesta acordada.</Text></Accordion>
@@ -84,7 +88,7 @@ export function SubscriptionScreen({service,journal,scope,timezone}:{service:Sub
     {pending?<><Text>Hay un intento pendiente. Conservamos plan y periodo para reintentar sin duplicar la vigencia.</Text><PendingTabWarning/></>:null}
     {active&&current?.plan_code!==selectedPlan?<Text>El cambio durante una vigencia activa todavía no está disponible; selecciona tu plan actual para renovarlo.</Text>:null}
    </>:null}
-   {(snapshot.simulation_enabled||pending)&&(!receipt||pending)?<ActionButton mode="contained" icon="credit-card-outline" loading={busy} disabled={resource.loading||!!resource.error||(!pending&&active&&current?.plan_code!==selectedPlan)} onPress={()=>{if(Platform.OS==='web')saveOrigin.current=document.activeElement;void pay();}}>{receipt&&pending?'Finalizar confirmación':pending?'Comprobar activación pendiente':'Simular pago y activar plan'}</ActionButton>:!receipt?<Text>El cobro todavía no está habilitado.</Text>:null}
+   {(snapshot.simulation_enabled||pending)&&(!receipt||pending)?<ActionButton mode="contained" icon="credit-card-outline" loading={busy} disabled={resource.loading||!!resource.error||(!pending&&active&&current?.plan_code!==selectedPlan)} onPress={()=>{if(Platform.OS==='web')saveOrigin.current=document.activeElement;void pay();}}>{receipt&&pending?'Finalizar confirmación':pending?'Comprobar activación pendiente':'Simular pago y activar plan'}</ActionButton>:!receipt&&!checkout?<Text>El cobro todavía no está habilitado.</Text>:null}
    {pending&&!receipt?<ActionButton mode="text" disabled={busy} onPress={()=>setRelease(true)}>Liberar intento local</ActionButton>:null}
   </>:null}
   <Portal><Dialog visible={release} onDismiss={()=>{if(!busy)setRelease(false);}}><Dialog.Title>Liberar intento</Dialog.Title><Dialog.Content><Text>Esto no revierte una activación que ya se haya guardado. Consultaremos la suscripción antes de permitir otro intento. Si solo faltó la respuesta, usa primero Comprobar activación pendiente.</Text></Dialog.Content><Dialog.Actions><ActionButton disabled={busy} onPress={()=>setRelease(false)}>Conservar intento</ActionButton><ActionButton loading={busy} onPress={()=>void releaseAttempt()}>Liberar y consultar</ActionButton></Dialog.Actions></Dialog></Portal>

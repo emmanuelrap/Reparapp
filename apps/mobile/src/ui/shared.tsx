@@ -45,6 +45,7 @@ export function errorMessage(error: unknown): string {
     REMOTE_ERROR: 'No se confirmó el guardado. Conserva el borrador y reintenta la misma recepción.',
     OPERATION_UNAVAILABLE: 'La recepción no está disponible por configuración o permisos del servidor. Conserva el borrador pendiente.',
     CONFIGURATION_ERROR: 'Configuración inválida. Revisa el modo de datos y la plantilla de variables.',
+    PLAN_REQUIRED: 'Tu prueba gratis terminó o tu plan no cubre este taller. Tus datos siguen aquí; para registrar trabajos nuevos, activa tu plan en Mi suscripción. El borrador se conserva.',
   };
   return messages[error.code];
 }
