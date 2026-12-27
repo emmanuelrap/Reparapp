@@ -56,10 +56,10 @@ test('welcome restores web heading focus when returning without changing route d
   assert.match(text,/useFocusEffect\(useCallback\(\(\) =>/);
   assert.match(text,/if \(Platform.OS === 'web'\) document.getElementById\(headingId\)\?\.focus\(\)/);
   assert.match(text,/\}, \[headingId\]\)\)/);
-  assert.match(text,/<SectionHeading headingId=\{headingId\}/);
+  assert.match(text,/nativeID=\{headingId\}/);
   assert.match(text,/navigation.navigate\('Login'\)/);
   assert.match(text,/navigation.navigate\('Register'\)/);
-  assert.match(text,/accessibilityLabel="Crear cuenta de propietario"[^\n]*>Crear cuenta<\/Button>/);
+  assert.match(text,/accessibilityLabel="Crear cuenta de propietario" onPress=\{register\}>Crear cuenta<\/Button>/);
   assert.match(text,/accessibilityLabel="Tengo una invitación" onPress=\{openInvite\}>Invitación<\/Button>/);
   assert.doesNotMatch(text,/setTimeout|signIn|request\(|autoFocus/);
 });

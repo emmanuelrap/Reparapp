@@ -8,6 +8,12 @@
 
 Para el corte QA15/10 autorizado a preparar en el Supabase actual, ejecutar en consulta nueva como postgres [01_preflight_solo_lectura.sql](qa/acceso-limites-20261015/01_preflight_solo_lectura.sql). **No es una migración ni sustituye/repite instalaciones anteriores.** Consulta requisitos y siete cuentas de prueba esperadas; devuelve etiquetas/conteos/booleanos, no contraseñas, tokens, correos ni UUID. No crea usuarios, negocios, planes o membresías, no modifica configuración/grants y no cobra. Guía de preparación y límites en [PREPARACION-QA](../.atl/goal-acceso-limites-20261015/PREPARACION-QA.md). Si faltan objetos o identidades, compartir diagnóstico; no reinstalar ni ampliar permisos para hacerlo pasar.
 
+## Actualización: tope de espacio por negocio
+
+Con SQL14 ya instalado, ejecuta completo **una sola vez** [37_tope_espacio_negocio.sql](37_tope_espacio_negocio.sql), como `postgres` en una consulta nueva. Resultado: `business_cap_ready=true`, `trigger_ready=true`, `data_changed=false`.
+
+Pone un tope de 2 GB de fotos y videos por negocio. Lo que ya está subido se conserva; solo se rechazan cargas nuevas que pasen el tope, con el mensaje `MEDIA_STORAGE_LIMIT`. Los topes que ya existían siguen igual: foto de hasta 5 MB y 1600 px, video de hasta 20 MB y 30 s, 20 adjuntos por trabajo, solo JPEG y MP4 en un bucket privado.
+
 ## Actualización: resumen financiero del listado
 
 Con SQL13 ya instalado, ejecuta completo **una sola vez** [36_resumen_financiero_listado.sql](36_resumen_financiero_listado.sql), como `postgres` en una consulta nueva. **No repitas SQL13 ni otros anteriores.** Resultado: `job_financial_batch_ready=true`, `payments_created=false`, `access_changed=false`.

@@ -9,7 +9,8 @@ function failure(error: { code?: string; message?: string; statusCode?: string }
   if (!error) return;
   if (['42P01', 'PGRST205'].includes(error.code ?? '') || /Bucket not found/i.test(error.message ?? '')) throw new MediaError('SETUP');
   if (error.code === '42501' || error.statusCode === '403') throw new MediaError('ACCESS');
-  if (error.message === 'MEDIA_LIMIT') throw new MediaError('LIMIT');
+  if (error.message === 'MEDIA_LIMIT') throw new MediaError('FULL');
+  if (error.message === 'MEDIA_STORAGE_LIMIT') throw new MediaError('QUOTA');
   throw new MediaError('REMOTE');
 }
 async function bounded<T>(fn: (signal: AbortSignal) => PromiseLike<T>, signal?:AbortSignal): Promise<T> {
