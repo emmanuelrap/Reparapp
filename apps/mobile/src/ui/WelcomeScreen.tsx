@@ -1,14 +1,14 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useCallback, useId } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { Linking, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { Icon, Text, useTheme } from 'react-native-paper';
+import { Icon, IconButton, Text, useTheme } from 'react-native-paper';
 import { ActionButton as Button } from './components';
 import type { PublicRoutes } from './AccessContext';
 import { Page } from './shared';
 import { useAccess } from './AccessContext';
 import { WorkReveal } from './work-surfaces';
-import { contactUrl, onlinePaymentReady, plans, planPrice, trialDays } from '../domain/plans';
+import { contactUrl, featuredPlans, maxSelfServeLocations, monthlyPrice, onlinePaymentReady, perLocation, pesos, trialDays } from '../domain/plans';
 import { colors, depth, motion, shape, spacing } from '../theme';
 
 // Funciones que la app ya tiene. No agregar aquí nada que no exista.
@@ -93,17 +93,15 @@ export function WelcomeScreen({ navigation }: NativeStackScreenProps<PublicRoute
     <Text variant="titleLarge" accessibilityRole="header" style={landing.sectionTitle}>Precios</Text>
     <Text variant="bodyMedium" style={muted}>Todos los planes traen todas las funciones y {trialDays} días gratis, sin tarjeta. Solo cambia cuántos talleres administras.</Text>
     <View style={landing.grid}>
-      {plans.map((plan, index) => <WorkReveal key={plan.code} delay={index * motion.staggerMs} style={landing.planCell}>
+      {featuredPlans.map((plan, index) => <WorkReveal key={plan.locations} delay={index * motion.staggerMs} style={landing.planCell}>
         <View style={[landing.card, landing.column, surface, plan.locations === 1 && { borderColor: theme.colors.primary, borderWidth: 2 }, lift]}>
           <Text variant="titleMedium">{plan.name}</Text>
-          <Text variant="titleLarge" style={{ color: theme.colors.primary }}>{planPrice(plan)}</Text>
-          {plan.locations === null
-            ? (contact ? <Button mode="outlined" icon="message-text-outline" onPress={() => void Linking.openURL(contact)}>Escríbenos</Button>
-              : <Text variant="bodySmall" style={muted}>Pronto podrás escribirnos desde aquí.</Text>)
-            : null}
+          <Text variant="titleLarge" style={{ color: theme.colors.primary }}>{pesos(monthlyPrice(plan.locations) ?? 0)} al mes</Text>
+          {plan.locations > 1 ? <Text variant="bodySmall" style={muted}>{pesos(perLocation(plan.locations) ?? 0)} por taller</Text> : null}
         </View>
       </WorkReveal>)}
     </View>
+    <LocationsPicker contact={contact} />
     {!onlinePaymentReady ? <Text variant="bodySmall" style={muted}>El pago en línea estará disponible pronto.</Text> : null}
 
     <View style={[landing.card, landing.column, surface, lift]}>
@@ -113,6 +111,28 @@ export function WelcomeScreen({ navigation }: NativeStackScreenProps<PublicRoute
     </View>
     {mode === 'demo' ? <Text variant="bodySmall" style={muted}>Esta versión usa datos ficticios. No ingreses información real del negocio.</Text> : null}
   </Page>;
+}
+
+// Selector de talleres: botones grandes para el dedo; el total sale de la misma tabla de precios.
+function LocationsPicker({ contact }: { contact: string | null }) {
+  const theme = useTheme();
+  const [count, setCount] = useState(2);
+  const custom = count > maxSelfServeLocations, total = monthlyPrice(count), each = perLocation(count);
+  const label = custom ? `Más de ${maxSelfServeLocations}` : `${count} ${count === 1 ? 'taller' : 'talleres'}`;
+  return <View style={[landing.card, landing.column, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }, lift]}>
+    <Text variant="titleMedium">¿Cuántos talleres tienes?</Text>
+    <View style={landing.stepper}>
+      <IconButton mode="contained-tonal" icon="minus" size={28} accessibilityLabel="Un taller menos" disabled={count <= 1}
+        onPress={() => setCount(n => Math.max(1, n - 1))} />
+      <Text variant="titleLarge" style={landing.count} accessibilityLiveRegion="polite">{label}</Text>
+      <IconButton mode="contained-tonal" icon="plus" size={28} accessibilityLabel="Un taller más" disabled={custom}
+        onPress={() => setCount(n => Math.min(maxSelfServeLocations + 1, n + 1))} />
+    </View>
+    {total !== null && each !== null
+      ? <Text variant="bodyLarge" style={landing.centered}><Text variant="titleLarge" style={{ color: theme.colors.primary }}>{pesos(total)}</Text> al mes{count > 1 ? ` · ${pesos(each)} por taller` : ''}</Text>
+      : contact ? <Button mode="outlined" icon="message-text-outline" onPress={() => void Linking.openURL(contact)}>Mándanos mensaje</Button>
+        : <Text variant="bodyMedium" style={[landing.centered, { color: theme.colors.onSurfaceVariant }]}>Precio a la medida. Pronto podrás escribirnos desde aquí.</Text>}
+  </View>;
 }
 
 const lift = Platform.select({ web: { boxShadow: depth.web } as ViewStyle, default: depth.native }) as ViewStyle;
@@ -133,6 +153,9 @@ const landing = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.compact },
   cell: { flexGrow: 1, flexBasis: 300, minWidth: 0 },
   planCell: { flexGrow: 1, flexBasis: 160, minWidth: 0 },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  count: { flex: 1, textAlign: 'center', fontWeight: '800' },
+  centered: { textAlign: 'center' },
   card: { flexDirection: 'row', gap: spacing.compact, padding: spacing.md, borderRadius: shape.surface, borderWidth: 1, flexGrow: 1 },
   column: { flexDirection: 'column', gap: spacing.sm },
   cardText: { flex: 1, gap: spacing.xxs, minWidth: 0 },
