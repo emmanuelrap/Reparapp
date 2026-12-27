@@ -1,7 +1,8 @@
 import { useEffect, useId, type PropsWithChildren } from 'react';
 import { KeyboardAvoidingView, Platform } from 'react-native';
-import { WorkMasthead } from './work-surfaces';
+import { WorkMasthead, WorkReveal } from './work-surfaces';
 import { Page } from './shared';
+import { spacing } from '../theme';
 import { SectionHeading } from './workspace';
 
 // A common presentation shell; authentication and form state remain with callers.
@@ -14,7 +15,7 @@ export function AccessPage({ title, description, children }:
   return <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <Page>
       <WorkMasthead label="TU CUENTA"><SectionHeading headingId={headingId} title={title} subtitle={description} prominent /></WorkMasthead>
-      {children}
+      <WorkReveal style={{ gap: spacing.md }}>{children}</WorkReveal>
     </Page>
   </KeyboardAvoidingView>;
 }
