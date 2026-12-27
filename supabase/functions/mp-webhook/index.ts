@@ -7,13 +7,16 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 const ok = () => new Response('ok', { status: 200 });
 const hex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
 
-// Firma: x-signature = "ts=...,v1=..."; v1 es HMAC-SHA256 en hex de
+// Firma (confirmada en la documentación de notificaciones de Mercado Pago México):
+// x-signature = "ts=...,v1=..."; v1 es HMAC-SHA256 en hex de
 // "id:{data.id};request-id:{x-request-id};ts:{ts};" con la clave secreta del webhook.
+// data.id sale del parámetro de la URL; si es alfanumérico va en minúsculas.
 async function validSignature(req: Request, dataId: string, secret: string) {
   const parts = Object.fromEntries((req.headers.get('x-signature') ?? '').split(',').map(p => p.trim().split('=', 2)));
   const requestId = req.headers.get('x-request-id') ?? '';
   if (!parts.ts || !parts.v1) return false;
-  const manifest = `id:${dataId};request-id:${requestId};ts:${parts.ts};`;
+  // Si falta un valor, su par se omite del manifest (documentación de Mercado Pago).
+  const manifest = (dataId ? `id:${dataId};` : '') + (requestId ? `request-id:${requestId};` : '') + `ts:${parts.ts};`;
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const expected = hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(manifest)));
   if (expected.length !== parts.v1.length) return false;
