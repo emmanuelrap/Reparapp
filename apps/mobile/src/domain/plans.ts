@@ -12,7 +12,7 @@ export type Plan = { code: string; name: string; locations: number | null; month
 export const plans: Plan[] = [
   { code: 'taller', name: 'Un taller', locations: 1, monthlyPriceMXN: 169 },
   { code: 'taller_3', name: 'Hasta 3 talleres', locations: 3, monthlyPriceMXN: 299 },
-  { code: 'taller_10', name: 'Hasta 10 talleres', locations: 10, monthlyPriceMXN: 749 },
+  { code: 'taller_10', name: 'Hasta 10 talleres', locations: 10, monthlyPriceMXN: 549 },
   { code: 'a_la_medida', name: 'Más de 10 talleres', locations: null, monthlyPriceMXN: null },
 ];
 
