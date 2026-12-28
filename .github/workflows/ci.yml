@@ -1,10 +1,11 @@
 name: CI
 
+# main = productiva (cambia solo al lanzar una versión); qa = siempre lo último, con base de pruebas.
 on:
   push:
-    branches: [main]
+    branches: [main, qa]
   pull_request:
-    branches: [main]
+    branches: [main, qa]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -72,3 +73,35 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
         run: npx --yes netlify-cli@latest deploy --build --prod --site "$NETLIFY_SITE_ID"
+
+  deploy-qa:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/qa'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: netlify-qa
+      cancel-in-progress: true
+    env:
+      QA_SITE_ID: ${{ secrets.NETLIFY_QA_SITE_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/mobile
+        run: npm ci
+
+      # El sitio de QA en Netlify tiene sus propias variables, apuntando a la base de pruebas.
+      - name: Build and deploy to Netlify QA
+        if: env.QA_SITE_ID != ''
+        working-directory: apps/mobile
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: npx --yes netlify-cli@latest deploy --build --prod --site "$QA_SITE_ID"
