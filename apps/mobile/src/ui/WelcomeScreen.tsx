@@ -14,7 +14,7 @@ import { colors, depth, motion, shape, spacing } from '../theme';
 // Funciones que la app ya tiene. No agregar aquí nada que no exista.
 const features = [
   { icon: 'clipboard-text-outline', title: 'Recepción en tres pasos', text: 'Cliente, vehículo o equipo y servicios, sin papeles.' },
-  { icon: 'progress-wrench', title: 'Seguimiento por estado', text: 'Ve qué está en diagnóstico, en reparación o listo para entregar.' },
+  { icon: 'progress-wrench', title: 'Seguimiento por estado', text: 'Ve qué está recibido, en proceso, detenido o terminado y listo para entregar.' },
   { icon: 'card-account-details-outline', title: 'Clientes y vehículos', text: 'Cada ficha guarda su historial de trabajos.' },
   { icon: 'camera-outline', title: 'Fotos y videos', text: 'Evidencia de cómo llegó y cómo se entrega.' },
   { icon: 'cash-multiple', title: 'Presupuestos y pagos', text: 'Anticipos, abonos y saldo pendiente de cada trabajo.' },

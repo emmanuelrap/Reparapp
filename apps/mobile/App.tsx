@@ -22,6 +22,7 @@ import { DetailScreen } from './src/ui/DetailScreen';
 import { DemoNotice, Page, errorMessage } from './src/ui/shared';
 import { AccessContext, type PublicRoutes } from './src/ui/AccessContext';
 import { WelcomeScreen } from './src/ui/WelcomeScreen';
+import { HelpButton } from './src/ui/HelpGuide';
 import { LoginScreen } from './src/ui/LoginScreen';
 import { SupabaseAuthApp } from './src/ui/SupabaseAuthApp';
 
@@ -76,7 +77,7 @@ function DemoApp() {
           identity: account.identity, selectWorkshop, signOut, uuid }}>
         <NavigationContainer key={account.identity.userId + ':' + account.session.business_id}
           theme={navigationTheme}>
-          <Stack.Navigator screenOptions={navigationHeader}>
+          <Stack.Navigator screenOptions={{ ...navigationHeader, headerRight: () => <HelpButton /> }}>
             <Stack.Screen name="Jobs" component={JobsScreen} options={{ title: 'Trabajos', headerShown: false }} />
             <Stack.Screen name="Receive" component={ReceiveScreen} options={{ title: 'Nuevo trabajo', gestureEnabled: false }} />
             <Stack.Screen name="Detail" component={DetailScreen} options={{ title: 'Detalle del trabajo' }} />

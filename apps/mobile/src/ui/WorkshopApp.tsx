@@ -16,6 +16,7 @@ import type {LocationRequest} from '../domain/business-locations';
 import {BusinessLocationsScreen} from './BusinessLocationsScreen';
 import type {Subscriptions,SubscriptionJournal} from '../data/subscriptions';
 import {SubscriptionScreen} from './SubscriptionScreen';
+import {HelpButton} from './HelpGuide';
 import type {JobEstimates,EstimateJournal} from '../data/job-estimates';
 import type {BusinessReport} from '../data/business-report';
 import {JobEstimatesPanel} from './JobEstimatesPanel';
@@ -139,7 +140,7 @@ function WorkshopAccessGate({ locations,subscriptions,trackingService,estimates,
   return <BusinessVocabularyContext.Provider value={workshop.sector??'automotive'}><WorkshopContext.Provider value={{ locations,onCreateBusiness,subscriptions,trackingService,estimates,report,attention,replacements,claimInterventions,claimsService,claimJournal,businessSetup,sectorJournal,teamService,teamDrafts,noticeService,historyService,settingsService,settingsDrafts,coverService,coverDrafts,recordService,recordDrafts,supplyService, supplyDrafts, catalogService, catalogDrafts, mediaService, mediaRuntime, paymentWriter, paymentDrafts, followupWriter, followupDrafts, itemWriter, itemDrafts, serviceDrafts, materialDrafts, reader, receiver, drafts, actorId, workshop, account, resetAccess, logout: requestLogout, leaving }}>
     {logoutError ? <View nativeID={logoutErrorId} accessibilityLabel={logoutError} {...(Platform.OS==='web'?{tabIndex:-1}:{})}><DataState error={logoutError} /></View> : null}
     {logoutDialog}
-    <Stack.Navigator key={actorId + ':' + workshop.id} initialRouteName="Home" screenOptions={{ ...navigationHeader, animation: 'slide_from_right' }}>
+    <Stack.Navigator key={actorId + ':' + workshop.id} initialRouteName="Home" screenOptions={{ ...navigationHeader, animation: 'slide_from_right', headerRight: () => <HelpButton /> }}>
       <Stack.Screen name="Customers" component={RealCustomersScreen} options={{title:"Clientes y equipos"}} />
       <Stack.Screen name="Customer" component={RealCustomerScreen} options={{title:"Ficha del cliente"}} />
       <Stack.Screen name="History" component={RealHistoryScreen} options={{title:"Historial de trabajos"}} />
