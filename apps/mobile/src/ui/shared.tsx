@@ -6,11 +6,12 @@ import { NavigationContext } from '@react-navigation/native';
 import { DomainError } from '../domain/types';
 import { colors, depth, layout, shape, spacing } from '../theme';
 
-export function Page({ children, variant = 'form' }: PropsWithChildren<{ variant?: 'form' | 'workspace' }>) {
+export function Page({ children, variant = 'form', noHeader = false }: PropsWithChildren<{ variant?: 'form' | 'workspace'; noHeader?: boolean }>) {
   const theme = useTheme();
   // Outside a stack screen there is no header: fill the status bar area with the
   // header ink so content clears the notch and the light status icons stay readable.
-  const headerless = useContext(NavigationContext) === undefined, { top } = useSafeAreaInsets();
+  const navigation = useContext(NavigationContext), { top } = useSafeAreaInsets();
+  const headerless = noHeader || navigation === undefined;
   return <SafeAreaView edges={['left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: theme.colors.background }}>
     {headerless && top > 0 ? <View style={{ height: top, backgroundColor: colors.header }} /> : null}
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, variant === 'workspace' && styles.workspace]}>{children}</ScrollView>

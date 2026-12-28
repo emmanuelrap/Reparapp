@@ -242,7 +242,7 @@ export function SupabaseAuthApp({ url, publishableKey }: { url: string; publisha
   return <AccessContext.Provider value={{ signIn, mode: 'supabase',openInvite:()=>setManualInvite(true),openRecovery:()=>{setOwnerFlow(false);setRecoveryFlow(true);} }}>
     <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator initialRouteName={openLogin?'Login':'Welcome'} screenOptions={navigationHeader}>
-        <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ title: 'Trabajos' }} />
+        <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ title: 'Trabajos', headerShown: false }} />
         <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Iniciar sesión' }} />
         <Stack.Screen name="Register" options={{title:'Crear cuenta'}}>{props=><OwnerRegistrationScreen {...props} signup={workerSignup} onStart={()=>setOwnerFlow(true)} onExisting={()=>setOwnerFlow(false)}/>}</Stack.Screen>
       </Stack.Navigator>

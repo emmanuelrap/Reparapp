@@ -121,7 +121,7 @@ export function JobMediaPanel({ scope, service, runtime }: { scope: MediaScope; 
       <ActionButton icon="video-plus" disabled={copyActive||!!busy} onPress={()=>void pick('video',false)}>Agregar video</ActionButton>
       {Platform.OS!=='web'?<><ActionButton icon="camera" disabled={copyActive||!!busy} onPress={()=>void pick('photo',true)}>Tomar foto</ActionButton><ActionButton icon="video" disabled={copyActive||!!busy} onPress={()=>void pick('video',true)}>Grabar video</ActionButton></>:null}
     </View>:null}
-    {resource.data?.length===20&&!draft?<Text>Este trabajo alcanzó el límite de 20 adjuntos, incluidas cargas pendientes.</Text>:null}
+    {resource.data&&!draft?<Text variant="bodySmall">{resource.data.length===20?'Este trabajo ya tiene 20 fotos y videos, el máximo por trabajo.':`${resource.data.length} de 20 fotos y videos. Las fotos se reducen antes de subirlas.`}</Text>:null}
     {busy?<><Text accessibilityLiveRegion="polite">{busy}{busy==='Preparando archivo'?` · ${Math.round(progress*100)}%`:''}</Text>{busy==='Preparando archivo'?<ProcessProgress progress={progress} label="Preparando archivo"/>:null}</>:null}
     {draft&&hydrated?<>
       <StateLabel icon={draft.pending?'cloud-clock-outline':'content-save-outline'} label={draft.pending?'Carga pendiente de confirmar':'Borrador seleccionado'}/>

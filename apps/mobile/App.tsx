@@ -77,7 +77,7 @@ function DemoApp() {
         <NavigationContainer key={account.identity.userId + ':' + account.session.business_id}
           theme={navigationTheme}>
           <Stack.Navigator screenOptions={navigationHeader}>
-            <Stack.Screen name="Jobs" component={JobsScreen} options={{ title: 'Trabajos' }} />
+            <Stack.Screen name="Jobs" component={JobsScreen} options={{ title: 'Trabajos', headerShown: false }} />
             <Stack.Screen name="Receive" component={ReceiveScreen} options={{ title: 'Nuevo trabajo', gestureEnabled: false }} />
             <Stack.Screen name="Detail" component={DetailScreen} options={{ title: 'Detalle del trabajo' }} />
           </Stack.Navigator>
@@ -85,7 +85,7 @@ function DemoApp() {
         </DemoContext.Provider> : <AccessContext.Provider value={{ signIn }}>
           <NavigationContainer key="public" theme={navigationTheme}>
             <PublicStack.Navigator screenOptions={navigationHeader}>
-              <PublicStack.Screen name="Welcome" component={WelcomeScreen} options={{ title: 'Trabajos' }} />
+              <PublicStack.Screen name="Welcome" component={WelcomeScreen} options={{ title: 'Trabajos', headerShown: false }} />
               <PublicStack.Screen name="Login" component={LoginScreen} options={{ title: 'Iniciar sesión' }} />
             </PublicStack.Navigator>
           </NavigationContainer>

@@ -90,7 +90,7 @@ test('specific causes and the compound journal recovery branch retain their mess
   for (const [code,message] of [cases[0],['STORAGE_ERROR','No pudimos recuperar o conservar el intento. Reintenta sin borrarlo.']]) assert.equal(lifecycleRead(new ItemError(code)),message);
   for (const [code,message] of [
     ['AUTH_REQUIRED','Inicia sesión para continuar.'],
-    ['SETUP_REQUIRED','Los ajustes del negocio aún no están habilitados. Si tienes un borrador, consérvala y contacta a soporte.'],
+    ['SETUP_REQUIRED','Los ajustes del negocio aún no están habilitados. Si tienes un borrador, consérvalo y contacta a soporte.'],
     ['STORAGE_ERROR','No se pudo conservar o recuperar el borrador. Reintenta sin borrar datos.'],
   ]) assert.equal(settingsRead(new ItemError(code)),message);
 });
