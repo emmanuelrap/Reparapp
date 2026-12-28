@@ -19,10 +19,10 @@ export const helpTopics: HelpTopic[] = [
     ] },
   { key: 'follow', icon: 'progress-wrench', title: 'Seguimiento', summary: 'Mover el trabajo de Recibido a Entregado.',
     steps: [
-      'Abre el trabajo. En la pestaña Trabajo está Estado y entrega.',
+      'Abre el trabajo. Arriba está Estado y entrega.',
       'Los estados son Recibido, En proceso, Detenido, Terminado, Entregado y Cancelado.',
       'Cambia el estado y, si quieres, la fecha estimada de entrega, y guarda.',
-      'Ahí mismo registras el diagnóstico, los servicios hechos y las refacciones.',
+      'En la pestaña Trabajo registras el diagnóstico, los servicios hechos y las refacciones.',
     ] },
   { key: 'money', icon: 'cash-multiple', title: 'Cobros', summary: 'Presupuestos, anticipos y saldo.',
     steps: [
@@ -43,9 +43,9 @@ export const helpTopics: HelpTopic[] = [
     ] },
   { key: 'customer', icon: 'whatsapp', title: 'Avisos al cliente', summary: 'Avisarle cómo va su trabajo.',
     steps: [
-      'Desde el trabajo abre Mensaje al cliente y elige una plantilla.',
+      'En el trabajo toca Mensaje al cliente y elige una plantilla.',
       'Revisa el texto y compártelo por WhatsApp.',
-      'Con Seguimiento privado del cliente le das un enlace para que consulte su trabajo.',
+      'En la pestaña Archivos, Seguimiento privado del cliente te da un enlace para que él consulte su trabajo.',
     ] },
   { key: 'records', icon: 'card-account-details-outline', title: 'Clientes y equipos', summary: 'Fichas e historial.',
     steps: [
