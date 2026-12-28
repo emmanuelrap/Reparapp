@@ -10,11 +10,12 @@ import { detailSections, type DetailSection } from './workspace-model';
 import { WorkReveal } from './work-surfaces';
 import { SelectionButton } from './SelectionButton';
 
+// Headings focused by code (for screen readers) show no focus ring on web.
 export function SectionHeading({ title, subtitle, action, headingId, prominent = false }: { title: string; subtitle?: string; action?: ReactNode; headingId?: string; prominent?: boolean }) {
   const theme = useTheme();
   return <View style={visual.heading}>
     <View style={visual.headingText}><Text variant={prominent ? "headlineSmall" : "titleLarge"} accessibilityRole="header" nativeID={headingId}
-      {...(Platform.OS==='web'&&headingId?{tabIndex:-1}:{})}>{title}</Text>
+      {...(Platform.OS==='web'&&headingId?{tabIndex:-1,style:{outlineStyle:'none'} as object}:{})}>{title}</Text>
       {subtitle ? <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>{subtitle}</Text> : null}</View>
     {action}
   </View>;
