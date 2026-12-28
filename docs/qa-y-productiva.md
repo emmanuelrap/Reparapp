@@ -16,7 +16,7 @@ Ninguna llave se pega en el chat, en el repo ni en un PR.
 ### 1. Base de pruebas en Supabase
 
 1. En Supabase, crea un proyecto nuevo, por ejemplo `reparapp-qa`. El plan gratis alcanza.
-2. Copia la estructura de la base real **sin datos**, para que QA quede igual a productiva. En tu computadora, con la [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) y Postgres instalados:
+2. Copia la estructura de la base real **sin datos**, para que QA quede igual a productiva. En tu computadora, con la Supabase CLI y Postgres instalados:
    - `supabase db dump --db-url "<conexión de productiva>" -f estructura.sql`
    - `psql "<conexión de QA>" -f estructura.sql`
 
