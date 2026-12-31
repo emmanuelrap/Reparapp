@@ -102,7 +102,7 @@ export function ReceptionForm({ navigation, repository, drafts, session, uuid, l
         business_id: session.business_id, operation_key: uuid(), fields: {...emptyFields(),assetKind:preset.assetKind,serialNumber:''}, pending_request: null };
       conflicted.current = false;latest.current = value;
       setDraft(value);setError('');setLoadingDraft(false);
-      setDraftStatus(stored ? 'Borrador local recuperada.' : 'Nueva borrador.');
+      setDraftStatus(stored ? 'Borrador recuperado de este dispositivo.' : '');
     }).catch(e => { if (active) {const held=readReceptionCopy(drafts,session);if(held)setConflictCopy(existing=>existing??held);setLoadError(errorMessage(e));setLoadingDraft(false);} });
     return () => { active = false; };
   }, [editorDrafts, session, uuid, attempt]);

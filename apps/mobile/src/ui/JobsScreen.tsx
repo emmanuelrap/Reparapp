@@ -52,7 +52,7 @@ export function JobsScreen({ navigation }: NativeStackScreenProps<Routes, 'Jobs'
           onPress={() => navigation.navigate('Receive')}>Nuevo trabajo</Button>
         <SearchInput placeholder="Buscar cliente, vehículo o motivo" accessibilityLabel="Buscar trabajos"
           value={query} onChangeText={setQuery} />
-        <Text variant="labelLarge">Trabajos recibidos · Estado: Nuevo</Text>
+        <Text variant="labelLarge">Trabajos recibidos</Text>
         {error ? <Text accessibilityLiveRegion="polite" style={{ color: theme.colors.error }}>{error}</Text> : null}
       </View>}
       ItemSeparatorComponent={() => <View style={styles.separator} />}
