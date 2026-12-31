@@ -2,7 +2,7 @@
   "name": "work-tracking-mobile",
   "private": true,
   "description": "Local fictional reception demo for the service-work pilot.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "main": "index.ts",
   "dependencies": {
     "@expo/metro-runtime": "~57.0.16",
