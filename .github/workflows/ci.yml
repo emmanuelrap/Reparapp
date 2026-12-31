@@ -106,6 +106,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: npx --yes netlify-cli@latest deploy --build --prod --site "$QA_SITE_ID"
 
+  # --no-build: si no, Netlify vuelve a compilar con las variables de la productiva.
   # Cada PR se publica en modo demo (datos ficticios, sin base real) en un enlace propio:
   # https://pr-<número>--<sitio>.netlify.app. No toca la productiva.
   preview-demo:
@@ -138,4 +139,4 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: npx --yes netlify-cli@latest deploy --dir dist --alias "pr-${{ github.event.pull_request.number }}" --site "$NETLIFY_SITE_ID"
+        run: npx --yes netlify-cli@latest deploy --no-build --dir dist --alias "pr-${{ github.event.pull_request.number }}" --site "$NETLIFY_SITE_ID"
