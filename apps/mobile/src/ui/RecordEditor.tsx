@@ -74,7 +74,7 @@ export function RecordEditor({entry,scope,service,drafts,onSaved,onClose,heading
     {!ready&&error?<ActionButton onPress={()=>copyActive||unconfirmedEdit?setExitCopyOpen(true):onClose()}>Salir de edición</ActionButton>:null}
     {draft&&ready?<>
       <Text variant="titleSmall">{'name' in entry?entry.name:entry.description}</Text>
-      <Text>{draft.pending?(confirmedOperation===draft.pending.operation_key?'La ficha ya se confirmó. Reintenta los mismos datos para completar la recuperación local.':'Hay un guardado pendiente. Reintenta sin cambiar los datos.'):recovered?'Borrador local recuperada. Tus cambios aún no se han guardado en la ficha.':'Los cambios aún no se han guardado en la ficha.'}</Text>{draft.pending?<PendingTabWarning/>:null}
+      <Text>{draft.pending?(confirmedOperation===draft.pending.operation_key?'La ficha ya se confirmó. Reintenta los mismos datos para completar la recuperación local.':'Hay un guardado pendiente. Reintenta sin cambiar los datos.'):recovered?'Borrador recuperado. Tus cambios aún no se han guardado en la ficha.':'Los cambios aún no se han guardado en la ficha.'}</Text>{draft.pending?<PendingTabWarning/>:null}
       {draft.expectedVersion!==entry.version&&!draft.pending?<Text>La ficha cambió desde este borrador. No guardes sin revisar los datos actuales.</Text>:null}
       {field(identityKey)}
       <Accordion title={scope.kind==='customer'?'Teléfono y domicilio (opcionales)':'Marca, modelo e identificación (opcionales)'} titleNumberOfLines={0}

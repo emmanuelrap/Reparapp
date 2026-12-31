@@ -44,7 +44,7 @@ test('subscription retains simulation disclosure and local release alternative',
  const text=source('SubscriptionScreen');
  assert.match(text,/onPress=\{\(\)=>setRelease\(false\)\}>Conservar intento/);
  assert.match(text,/Pago simulado · Sin cargo real/);
- assert.match(text,/Simular pago y activar plan/);
+ assert.doesNotMatch(text,/Simular pago y activar plan/);
  assert.equal((text.match(/Comprobar activación pendiente/g)??[]).length,2);
  assert.doesNotMatch(text,/Pagar y activar plan/);
  assert.match(text,/acknowledge_simulation:true as const/);

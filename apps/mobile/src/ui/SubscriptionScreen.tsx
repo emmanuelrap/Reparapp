@@ -18,6 +18,7 @@ import {Page,Section} from './shared';
 import {ActionButton,DataState,workshopDate} from './components';
 import {useRemoteResource,useRefreshOnFocus} from './useRemoteResource';
 import {focusSaveOutcome} from './save-feedback';
+import {featuredPlans,monthlyPrice,onlinePaymentReady,pesos} from '../domain/plans';
 
 // Operational Paper form, low variance (2), no decorative motion (1), normal density (5).
 export function SubscriptionScreen({service,journal,scope,timezone}:{service:Subscriptions;journal:SubscriptionJournal;scope:SubscriptionScope;timezone:string}){
@@ -70,7 +71,12 @@ export function SubscriptionScreen({service,journal,scope,timezone}:{service:Sub
    {!receipt&&!resource.loading&&!resource.error?<Section title="Plan actual" tone="summary">
     {current?<><Text variant="titleLarge">{planLabel(current.plan_code)}</Text><StateLabel label={active?'Vigente':'Vencido'} icon="calendar-clock-outline"/><Text variant="bodySmall">Vigencia hasta {workshopDate(current.period_end,timezone)}</Text><Text variant="bodyLarge">Capacidad contratada: {current.max_locations} {current.max_locations===1?'local':'locales'} · {current.max_workers_per_location===0?'Sin lugares para trabajadores; el propietario no ocupa lugar.':<>{current.max_workers_per_location} {current.max_workers_per_location===1?'trabajador':'trabajadores'} por local, además del propietario.</>}</Text><Text variant="bodySmall">{current.source==='simulation'?'Activación con pago simulado; sin cargo.':'Contrato registrado.'}</Text></>:<Text variant="bodySmall">Todavía no hay una suscripción asignada. Tus accesos actuales se conservan.</Text>}
    </Section>:null}
-   {!receipt?<>
+   {!receipt&&!pending?<Section title="Planes">
+    {featuredPlans.map(p=><Text key={p.locations} variant="bodyLarge">{p.name}: {pesos(monthlyPrice(p.locations)!)} al mes</Text>)}
+    <Text variant="bodySmall">Todos traen todas las funciones. Si tienes otro número de talleres, el precio está en la página de inicio.</Text>
+    {!onlinePaymentReady?<InfoHint>El pago en línea estará disponible pronto. Mientras tanto, tus accesos actuales se conservan.</InfoHint>:null}
+   </Section>:null}
+   {!receipt&&pending?<>
     <Section title="Elegir plan">
      <FormFields>{subscriptionPlans.filter(p=>p.selfService).map(p=><ChoiceCard key={p.code} label={p.label} selected={selectedPlan===p.code} disabled={busy||!!pending} onPress={()=>setPlan(p.code as 'personal'|'business')}><Text variant="bodyLarge">{p.summary}</Text></ChoiceCard>)}</FormFields>
      <Accordion title="Enterprise · Por cotización" titleNumberOfLines={0}><Text variant="bodySmall">Por cotización directa según locales, equipo y necesidades especiales. No se activa sin una propuesta acordada.</Text></Accordion>
@@ -84,7 +90,7 @@ export function SubscriptionScreen({service,journal,scope,timezone}:{service:Sub
     {pending?<><Text>Hay un intento pendiente. Conservamos plan y periodo para reintentar sin duplicar la vigencia.</Text><PendingTabWarning/></>:null}
     {active&&current?.plan_code!==selectedPlan?<Text>El cambio durante una vigencia activa todavía no está disponible; selecciona tu plan actual para renovarlo.</Text>:null}
    </>:null}
-   {(snapshot.simulation_enabled||pending)&&(!receipt||pending)?<ActionButton mode="contained" icon="credit-card-outline" loading={busy} disabled={resource.loading||!!resource.error||(!pending&&active&&current?.plan_code!==selectedPlan)} onPress={()=>{if(Platform.OS==='web')saveOrigin.current=document.activeElement;void pay();}}>{receipt&&pending?'Finalizar confirmación':pending?'Comprobar activación pendiente':'Simular pago y activar plan'}</ActionButton>:!receipt?<Text>El cobro todavía no está habilitado.</Text>:null}
+   {pending?<ActionButton mode="contained" icon="credit-card-outline" loading={busy} disabled={resource.loading||!!resource.error||(!pending&&active&&current?.plan_code!==selectedPlan)} onPress={()=>{if(Platform.OS==='web')saveOrigin.current=document.activeElement;void pay();}}>{receipt?'Finalizar confirmación':'Comprobar activación pendiente'}</ActionButton>:null}
    {pending&&!receipt?<ActionButton mode="text" disabled={busy} onPress={()=>setRelease(true)}>Liberar intento local</ActionButton>:null}
   </>:null}
   <Portal><Dialog visible={release} onDismiss={()=>{if(!busy)setRelease(false);}}><Dialog.Title>Liberar intento</Dialog.Title><Dialog.Content><Text>Esto no revierte una activación que ya se haya guardado. Consultaremos la suscripción antes de permitir otro intento. Si solo faltó la respuesta, usa primero Comprobar activación pendiente.</Text></Dialog.Content><Dialog.Actions><ActionButton disabled={busy} onPress={()=>setRelease(false)}>Conservar intento</ActionButton><ActionButton loading={busy} onPress={()=>void releaseAttempt()}>Liberar y consultar</ActionButton></Dialog.Actions></Dialog></Portal>
